@@ -102,7 +102,7 @@ export function understand(input, detected) {
   if (lang === "te") {
     words = words.replace(/\b(?:phon|fon|thon|phown)\b/g, "phone");
     // In a spoken Telugu request, Whisper can join the sound of "phone" to "naaku".
-    if (detected === "ta") words = words.replace(/துவன்(?=\s+காவா?(?:ளி|லி))/u, " phone ");
+    if (detected === "ta") words = words.replace(/(?:துவன்|பொன்)(?=\s*காவா?(?:ளி|லி))/u, " phone ");
   }
   const text = words.replace(/[०-९౦-౯௦-௯൦-൯೦-೯]/g, (d) => String((d.charCodeAt(0) & 15) - 6));
   if (
