@@ -36,12 +36,15 @@ test("Recover Telugu shopping words when short audio is decoded in a different s
   for (const [text, guess] of [
     ["Naku Thon Kavali", "kn"],
     ["நாக்குப் போன் காவாளி.", "ta"],
+    ["நாகுத்துவன் காவலி.", "ta"],
     ["Naku laptop kavali", "en"],
   ]) {
     const result = understand(text, guess);
     assert.equal(result.lang, "te");
     assert.equal(result.query, text.includes("laptop") ? "laptop" : "phone");
   }
+  assert.equal(understand("எனக்கு மடிக்கணினி வேண்டும்", "ta").query, "laptop");
+  assert.equal(understand("எனக்கு போன் வேண்டும்", "ta").lang, "ta");
 });
 
 test("Budgets, brands and other items use the current store inventory", () => {

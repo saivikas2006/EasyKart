@@ -1,6 +1,6 @@
 // Short phrases often come back in English letters, even when spoken in Telugu.
 const clues = {
-  te: /[\u0c00-\u0c7f]|காவா(?:ளி|லி)|ಕಾವಾಲಿ|कावाली|\b(naa?ku|kaa?[vw]aa?l[iy]|kaava?lee|ch[ou]+pi\w*|lopu|amma ki)\b/u,
+  te: /[\u0c00-\u0c7f]|காவா(?:ளி|லி)|நா(?:க்)?கு.*காவலி|ಕಾವಾಲಿ|कावाली|\b(naa?ku|kaa?[vw]aa?l[iy]|kaava?lee|ch[ou]+pi\w*|lopu|amma ki)\b/u,
   hi: /[\u0900-\u097f]|\b(mujhe|mujko|mujhko|chahiye|chaahiye|chaiye|dikha\w*|hazaar|namaste|mere liye)\b/u,
   ta: /[\u0b80-\u0bff]|\b(enakku|enaku|venum|vendum|kaattu\w*|kaatu\w*|vanakkam)\b/u,
   ml: /[\u0d00-\u0d7f]|\b(enikku|eniku|venam|kaanikk\w*|kanikku|kanikkamo|kaanikku|namaskaram)\b/u,
@@ -98,7 +98,12 @@ export function understand(input, detected) {
   // On short clips, words such as “kavali” can be clearer than the model’s language guess.
   const lang = Object.keys(clues).find((code) => clues[code].test(raw)) || (labels[detected] ? detected : "en");
   if (!labels[lang]) return { query: input, lang: "en" };
-  const words = lang === "te" ? raw.replace(/\b(?:phon|fon|thon|phown)\b/g, "phone") : raw;
+  let words = raw;
+  if (lang === "te") {
+    words = words.replace(/\b(?:phon|fon|thon|phown)\b/g, "phone");
+    // In a spoken Telugu request, Whisper can join the sound of "phone" to "naaku".
+    if (detected === "ta") words = words.replace(/துவன்(?=\s+காவா?(?:ளி|லி))/u, " phone ");
+  }
   const text = words.replace(/[०-९౦-౯௦-௯൦-൯೦-೯]/g, (d) => String((d.charCodeAt(0) & 15) - 6));
   if (
     /\b(otp|password|cvv|pin code|card number|confirm|cancel|stop|remove|delete|add|place|order|don.t|do not)\b|@|\d{9,}/.test(
