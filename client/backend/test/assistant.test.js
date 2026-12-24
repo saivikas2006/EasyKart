@@ -5,6 +5,7 @@ import {
   clean,
   confirmed,
   findItems,
+  isBuyNow,
   isWakePhrase,
   reviewKey,
   selection,
@@ -13,6 +14,15 @@ import { englishVoice, speechResult, spokenText } from "../../src/components/Ass
 import { giftRequest, rankGifts, describeGifts } from "../../src/components/Assistant/gifts.js";
 import { searchResults } from "../../src/utils/products.js";
 import { recommend } from "../routes/assistantRoutes.js";
+
+test("Buy Now accepts a direct follow-up without treating questions or refusals as commands", () => {
+  for (const phrase of ["Buy now.", "Easy, buy it now", "By now", "Buy this phone", "Please purchase this one", "Okay, buy now", "Buy the phone now"]) {
+    assert.equal(isBuyNow(clean(phrase)), true, phrase);
+  }
+  for (const phrase of ["don’t buy now", "bye now", "which phone should I buy", "buy a phone", "add to cart"]) {
+    assert.equal(isBuyNow(clean(phrase)), false, phrase);
+  }
+});
 
 test("Easy finds the four phones, including Galaxy and iPhone, without matching laptops", () => {
   for (const phrase of [
@@ -120,6 +130,7 @@ test("English replies prefer Indian English, and can use another available Engli
   assert.equal(englishVoice([other, us]), us);
   assert.equal(englishVoice([other]), undefined);
   assert.equal(englishVoice([]), undefined);
+  assert.equal(spokenText("1 × iPhone, 2 × Yoga Mat"), "1 iPhone, 2 Yoga Mat");
   assert.equal(spokenText("From ₹16,999 to ₹1,00,000."), "From 16999 rupees to 100000 rupees.");
 });
 

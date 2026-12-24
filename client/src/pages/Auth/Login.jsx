@@ -27,7 +27,7 @@ export default function Login() {
       login(data.user, data.token);
       toast.success(data.message);
       const admin = destination === "/admin" && data.user.role === "admin";
-      navigate(admin || destination === "/cart" || destination?.startsWith?.("/product/") ? destination : "/");
+      navigate(admin || ["/cart", "/settings"].includes(destination) || destination?.startsWith?.("/product/") ? destination : "/");
     } catch (error) {
       toast.error(error.response?.data?.message || "Login failed");
     }

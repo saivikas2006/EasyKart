@@ -54,6 +54,8 @@ Built-in matching uses common phrases, catalog details, and the current results.
 
 ### Phones and computers
 
+Open **Account → Settings** or the sliders icon in Easy to adjust hands-free listening, spoken replies, and speech speed. Your browser remembers these choices, dark mode, and in-app notifications. Turning notifications off hides shopping confirmations and coupon suggestions. Errors remain visible. Ratings are saved to the signed-in account.
+
 On smaller screens, Easy folds down when showing results. Use the up arrow in the header to read the full conversation. On a wide screen the panel sits alongside results. If browser audio is blocked, tap **Play reply**.
 
 To preview the phone layout on Windows, open the site in Chrome, press F12, then Ctrl+Shift+M and set the viewport width to 390. The launcher runs on this computer. To use voice on a separate phone, deploy the app and API on HTTPS and allow microphone access on the phone.
@@ -73,10 +75,11 @@ A product badge can say “Tomorrow” even when checkout estimates five days. E
 | “Under 25,000 rupees” | Results narrow to your budget. |
 | “Open the second one” or “Open the cheapest” | EasyKart opens the product page. |
 | “Tell me more” | Easy reads key features. |
-| “Add it to my cart” | A signed-in customer adds one unit. |
+| “Buy now” | Open checkout for the current product and selected quantity. Your saved cart stays unchanged. |
+| “Add it to my cart” | Add the selected quantity to your saved cart. |
 | “Show my cart” then “Checkout” | See the total including shipping and tax. |
 | “Use the first address” | Select a saved address. Enter new addresses in the checkout form. |
-| “Cash on delivery” then “Review order” | Easy reads the cart and shows a four-digit confirmation code. |
+| “Cash on delivery” then “Review order” | Easy reads the selected items and shows a four-digit confirmation code. |
 | “Confirm order” followed by the digits on screen | Places a cash-on-delivery order in your EasyKart database. |
 | “Cancel” before confirming | Discards the pending confirmation and keeps your cart. |
 

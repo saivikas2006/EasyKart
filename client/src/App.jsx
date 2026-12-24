@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { ToastBar, Toaster } from "react-hot-toast";
+import { usePreference } from "./hooks/usePreference";
 import { AnimatePresence } from "framer-motion";
 
 import { BrowserRouter } from "react-router-dom";
@@ -12,6 +14,12 @@ import { WishlistProvider } from "./context/WishlistProvider";
 function App() {
   const { user } = useAuth();
   const [showSplash, setShowSplash] = useState(true);
+  const [dark] = usePreference("dark", false);
+  const [notifications] = usePreference("notifications", true);
+
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+  }, [dark]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -23,6 +31,9 @@ function App() {
 
   return (
     <BrowserRouter>
+      <Toaster position="top-right">
+        {(toast) => (notifications || toast.type !== "success") && <ToastBar toast={toast} />}
+      </Toaster>
       <AnimatePresence mode="wait">
         {showSplash ? (
           <SplashScreen key="splash" />

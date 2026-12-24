@@ -7,6 +7,7 @@ import {
   ChevronDown,
   Mic,
   Minus,
+  Settings2,
   Sparkles,
   Volume2,
   VolumeX,
@@ -18,7 +19,7 @@ import { clean, isWakePhrase, money } from "./commands";
 import { useShopping, starters } from "./useShopping";
 import WakeControl from "./WakeControl";
 import { useVoice } from "./useVoice";
-import { handsFreeEnabled, rememberHandsFree } from "./speech";
+import { usePreference } from "../../hooks/usePreference";
 import "./assistant.css";
 
 const hello = {
@@ -28,14 +29,14 @@ const hello = {
 
 export default function ShoppingAssistant() {
   const { pathname } = useLocation();
-  if (/^\/(admin|login|signup|forgot-password)(\/|$)/.test(pathname)) return null;
+  if (/^\/(admin|login|signup|forgot-password|settings)(\/|$)/.test(pathname)) return null;
   return <Easy home={pathname === "/"} checkout={pathname === "/checkout" || pathname === "/cart"} />;
 }
 
 function Easy({ home, checkout }) {
   const [expanded, setExpanded] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [handsFree, setHandsFree] = useState(handsFreeEnabled);
+  const [handsFree, setHandsFree] = usePreference("wake", false);
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([hello]);
   const [input, setInput] = useState("");
@@ -92,7 +93,6 @@ function Easy({ home, checkout }) {
   function disableHandsFree() {
     voice.stop();
     setHandsFree(false);
-    rememberHandsFree(false);
   }
 
   function openChat() {
@@ -191,9 +191,9 @@ function Easy({ home, checkout }) {
       }}
     >
       <header className="easy-head">
-        <div className="easy-avatar">
-          <AudioLines size={24} />
-        </div>
+        <Link to="/settings" className="easy-avatar" aria-label="Easy voice settings" title="Voice settings" onClick={close}>
+          <Settings2 size={21} />
+        </Link>
         <div className="flex-1">
           <h2 className="text-[17px] font-bold leading-tight">Easy</h2>
           <p className="text-xs text-indigo-100">

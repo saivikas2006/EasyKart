@@ -1,5 +1,3 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
@@ -74,13 +72,9 @@ const ProductPage = () => {
 };
 
 function ProductView({ product, products }) {
-  const { addToCart } = useCart();
-  const [quantity, setQuantity] = useState(1);
-  const navigate = useNavigate();
+  const { addToCart, buyNow, quantity, setQuantity } = useCart();
   const handleAddToCart = () => addToCart({ ...product, quantity });
-  const handleBuyNow = async () => {
-    if (await handleAddToCart()) navigate("/checkout");
-  };
+  const handleBuyNow = () => buyNow(product);
   const purchase = { product, handleAddToCart, handleBuyNow };
 
   return (

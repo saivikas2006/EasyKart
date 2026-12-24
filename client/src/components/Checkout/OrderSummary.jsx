@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
 
 const OrderSummary = () => {
-  const { cartItems, subtotal, shipping, gst, discount, total, itemCount, submitting, placeOrder, loading } =
+  const { direct, cartItems, subtotal, shipping, gst, discount, total, itemCount, submitting, placeOrder, loading } =
     useCart();
 
   return (
@@ -13,7 +13,9 @@ const OrderSummary = () => {
         <h2 className="text-2xl font-bold text-slate-900">Order Summary</h2>
 
         <p className="mt-2 text-slate-500">
-          {itemCount} {itemCount === 1 ? "item" : "items"} in your cart
+          {direct
+            ? loading ? "Checking availability…" : itemCount ? "Buy Now · Your saved cart stays unchanged." : "Item unavailable. Return to the shop."
+            : itemCount + (itemCount === 1 ? " item" : " items") + " in your cart"}
         </p>
       </div>
 
@@ -107,8 +109,8 @@ const OrderSummary = () => {
         <ArrowRight size={22} />
       </button>
 
-      <Link to="/cart" className="mt-4 block text-center text-sm font-medium text-blue-600 hover:underline">
-        ← Back to Cart
+      <Link to={direct ? "/shop" : "/cart"} className="mt-4 block text-center text-sm font-medium text-blue-600 hover:underline">
+        {direct ? "← Back to shop" : "← Back to cart"}
       </Link>
     </div>
   );

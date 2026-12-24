@@ -10,6 +10,14 @@ export function isWakePhrase(text) {
   return greeting.test(text.trim());
 }
 
+export function isBuyNow(text) {
+  const command = text.replace(/^(?:yes |okay |ok |can you |could you |i want to |i'd like to )/, "");
+  if (command === "by now") return true;
+  if (!/^(buy|purchase) /.test(command)) return false;
+  const target = command.replace(/^(buy|purchase) /, "").replace(/ (right )?now$/, "");
+  return /^(now|right now|it|this|that|(?:this|that|the) (?:phone|item|product|one))$/.test(target);
+}
+
 export function clean(text) {
   return text
     .trim()

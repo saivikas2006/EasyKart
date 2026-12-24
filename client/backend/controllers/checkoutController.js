@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import Cart from "../models/Cart.js";
 import Order from "../models/Order.js";
+import Product from "../models/product.js";
 import { calculateTotals } from "../utils/pricing.js";
 
 export const checkout = async (req, res) => {
@@ -24,7 +25,17 @@ export const checkout = async (req, res) => {
     return reject("Please select a complete delivery address");
   }
 
-  const cart = await Cart.find({ user }).populate("product");
+  const { reviewedItems: reviewed, buyNow = false } = req.body;
+  if (typeof buyNow !== "boolean") return reject("Invalid checkout mode");
+  let cart;
+  if (buyNow) {
+    if (!Array.isArray(reviewed) || reviewed.length !== 1 || typeof reviewed[0]?.id !== "string")
+      return reject("Select one product for Buy Now");
+    const { id, quantity } = reviewed[0];
+    cart = [{ product: await Product.findById(id), quantity }];
+  } else {
+    cart = await Cart.find({ user }).populate("product");
+  }
   if (!cart.length) return reject("Cart is empty");
   if (
     cart.some(
@@ -35,7 +46,6 @@ export const checkout = async (req, res) => {
     return reject("An item is unavailable. Please update your cart.");
   }
 
-  const reviewed = req.body.reviewedItems;
   if (
     reviewed !== undefined &&
     (!Array.isArray(reviewed) ||
@@ -47,7 +57,7 @@ export const checkout = async (req, res) => {
         ),
       ))
   ) {
-    return reject("Your cart changed. Refresh and review it before ordering.");
+    return reject("The items changed. Refresh and review them before ordering.");
   }
 
   const items = cart.map(({ product, quantity }) => ({
@@ -76,6 +86,6 @@ export const checkout = async (req, res) => {
     ...totals,
     estimatedDelivery: new Date(Date.now() + 5 * 86400000),
   });
-  await Cart.deleteMany({ user, _id: { $in: cart.map((item) => item._id) } });
+  if (!buyNow) await Cart.deleteMany({ user, _id: { $in: cart.map((item) => item._id) } });
   res.status(201).json({ success: true, message: "Order placed successfully", order });
 };

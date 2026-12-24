@@ -46,6 +46,7 @@ function AppRoutes() {
           <Route path="/search" element={<SearchPage />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/wishlist" element={<Wishlist />} />
+          <Route path="/settings" element={<Settings />} />
 
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
@@ -63,7 +64,6 @@ function AppRoutes() {
           <Route element={<ProtectedRoute allowGuest />}>
             <Route path="/account" element={<Account />} />
             <Route path="/support" element={<Support />} />
-            <Route path="/settings" element={<Settings />} />
           </Route>
 
           <Route path="/admin" element={<ProtectedRoute adminOnly />}>

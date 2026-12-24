@@ -21,3 +21,47 @@
   border-radius: 999px;
   background: #2563eb;
 }
+button:enabled { cursor: pointer; }
+.product-page button:disabled, .buy-bar button:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Change storefront surfaces and text without recolouring product photos or banners. */
+html.dark {
+  color-scheme: dark;
+  --page: #0b1221;
+  --panel: #151f32;
+  --raised: #22304a;
+  --line: #33415b;
+  background: var(--page);
+  color: #edf2ff;
+  & :is(.bg-slate-50, .bg-gray-50, .easy) { background-color: var(--page); }
+  & :is(.from-white, .from-slate-50, .from-slate-100, .from-blue-50, .from-indigo-50, .from-sky-100) {
+    background: linear-gradient(135deg, var(--page), var(--panel));
+  }
+  & :is(.bg-white, .bg-white\/80, .bg-white\/90, .bg-white\/95, .easy-launcher, .easy-answer,
+      .easy-footer, .easy-permission, .easy-wake button, select, option) { background-color: var(--panel); }
+  & :is(.bg-slate-100, .bg-gray-100, .bg-slate-200, .bg-blue-50, .bg-blue-100, .bg-indigo-100,
+      .bg-cyan-100, .bg-violet-100, .bg-purple-100, .bg-sky-100, .easy-chip, .easy-composer) {
+    background-color: var(--raised);
+  }
+  & :is(.text-slate-900, .text-slate-800, .text-gray-800, .text-gray-900, .text-black,
+      .easy, .easy-permission, .easy-wake button) { color: #f1f5ff; }
+  & :is(.text-slate-700, .text-slate-600, .text-slate-500, .text-gray-700, .text-gray-600,
+      .text-gray-500, .easy-permission p):not([aria-pressed="true"]) { color: #becbe1; }
+  & :is(.text-blue-600, .text-blue-700, .text-indigo-600, .text-indigo-700, .text-indigo-800,
+      .text-violet-600, .text-purple-700, .easy-chip, .easy-composer button:not(.mic-on,.easy-send)) {
+    color: #a6c5ff;
+  }
+  & :is(.bg-green-50, .bg-green-100, .bg-emerald-100, .easy-review) { background: #113833; }
+  & :is(.text-green-600, .text-green-700, .text-emerald-600, .easy-review, .easy-wake button[aria-label]) { color: #6ee7b7; }
+  & :is(.bg-red-50, .bg-red-100, .bg-rose-100, .easy-wake .easy-off) { background: #482337; }
+  & :is(.text-red-500, .text-red-600, .text-red-700, .text-rose-600, .easy-wake .easy-off) { color: #ff9fb1; }
+  & :is(.bg-orange-100, .bg-yellow-100) { background: #48341c; }
+  & :is(.text-orange-600, .text-yellow-600, .text-yellow-700) { color: #fdba74; }
+  & :is(.border-slate-100, .border-slate-200, .border-slate-300, .border-gray-200, .border-gray-300,
+      .border-white\/70, .easy, .easy-footer, .easy-chip, .easy-permission, .easy-composer, .divide-slate-100 > *) {
+    border-color: var(--line);
+  }
+  & :is(.hover\:bg-gray-100, .hover\:bg-slate-50, .hover\:bg-blue-50, .hover\:bg-orange-50, .easy-chip, .easy-wake button):hover {
+    background-color: #31405e;
+  }
+}

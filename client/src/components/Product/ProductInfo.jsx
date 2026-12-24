@@ -90,9 +90,9 @@ const ProductInfo = ({ product, quantity, setQuantity, handleAddToCart, handleBu
         <div className="rounded-2xl border bg-slate-50 p-3">
           <CheckCircle className="mb-2 text-green-600" />
 
-          <h4 className="font-semibold">In Stock</h4>
+          <h4 className="font-semibold">{product.stock > 0 ? "In Stock" : "Sold out"}</h4>
 
-          <p className="text-sm text-slate-500">Ready to ship</p>
+          <p className="text-sm text-slate-500">{product.stock > 0 ? "Ready to ship" : "Unavailable"}</p>
         </div>
 
         <div className="rounded-2xl border bg-slate-50 p-3">
@@ -130,6 +130,7 @@ const ProductInfo = ({ product, quantity, setQuantity, handleAddToCart, handleBu
         <div className="flex gap-2 text-sm">
           <button
             onClick={handleAddToCart}
+            disabled={product.stock <= 0}
             className="flex-1 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-700 py-4 font-bold text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
           >
             <ShoppingCart className="mr-2 inline" size={20} />
@@ -138,6 +139,7 @@ const ProductInfo = ({ product, quantity, setQuantity, handleAddToCart, handleBu
 
           <button
             onClick={handleBuyNow}
+            disabled={product.stock <= 0}
             className="flex-1 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 py-4 font-bold text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"
           >
             <Zap className="mr-2 inline" size={20} />

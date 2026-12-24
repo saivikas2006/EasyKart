@@ -27,6 +27,8 @@ const userSchema = new mongoose.Schema(
       required: true,
     },
 
+    storeRating: { type: Number, min: 1, max: 5 },
+
     role: {
       type: String,
       enum: ["user", "admin"],

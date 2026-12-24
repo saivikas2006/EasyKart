@@ -115,6 +115,17 @@ test(
       assert.ok(users.every((record) => !("password" in record)));
     });
 
+    await t.test("customers can save and update only their own store rating", async () => {
+      const path = "/users/me/rating";
+      await request(path, { status: 401 });
+      const put = (rating, status = 200) => request(path, { token, method: "PUT", body: { rating }, status });
+      for (const invalid of [0, 6, 2.5, "5"]) await put(invalid, 400);
+      await put(3);
+      await put(5);
+      assert.equal((await request(path, { token })).rating, 5);
+      assert.equal((await request(path, { token: other.token })).rating, null);
+    });
+
     await t.test("literal search and wishlist entry removal", async () => {
       assert.equal((await request("/products/search?keyword=%5B")).products.length, 0);
       const { wishlist } = await request("/wishlist", { token, status: 201, body: { productId } });
@@ -138,6 +149,34 @@ test(
       }
       await request(path, put);
       assert.equal((await request(cartPath, { token })).cart[0].quantity, 2);
+    });
+
+    await t.test("Buy Now checks one product and leaves the saved cart untouched", async () => {
+      const phone = await Product.create(products[1]);
+      const item = { id: String(phone._id), quantity: 1, price: phone.price };
+      const body = {
+        shippingAddress: {
+          fullName: profile.name, mobile: profile.mobile, addressLine1: "14 Example Lane",
+          city: "Vadodara", state: "Gujarat", pincode: "390001",
+        },
+        paymentMethod: "COD",
+        buyNow: true,
+        reviewedItems: [item],
+      };
+      const before = (await request(cartPath, { token })).cart;
+      await request("/checkout", { body, status: 401 });
+      for (const reviewedItems of [
+        [], [item, item], [{ ...item, quantity: 0 }], [{ ...item, quantity: 1.5 }],
+        [{ ...item, quantity: phone.stock + 1 }], [{ ...item, price: 1 }],
+      ]) {
+        await request("/checkout", { token, body: { ...body, reviewedItems }, status: 400 });
+      }
+      await request("/checkout", { token, body: { ...body, totalAmount: 1 }, status: 400 });
+      const { order } = await request("/checkout", { token, body, status: 201 });
+      assert.equal(order.items.length, 1);
+      assert.equal(order.items[0].product, item.id);
+      assert.equal(order.totalAmount, calculateTotals(phone.price).totalAmount);
+      assert.deepEqual((await request(cartPath, { token })).cart, before);
     });
 
     await t.test("checkout saves the address and clears only the purchased cart", async () => {
@@ -170,8 +209,8 @@ test(
       await request("/checkout", { token, body, status: 400 });
       await request("/orders/" + order._id, { token: other.token, status: 404 });
       const { orders } = await request("/orders/user/" + user.id, { token });
-      assert.equal(orders.length, 1);
-      assert.equal(orders[0].items[0].product.slug, product.slug);
+      assert.equal(orders.length, 2);
+      assert.equal(orders.find((entry) => entry._id === order._id).items[0].product.slug, product.slug);
       const { orders: all } = await request("/orders/admin/all", { token: other.token });
       assert.ok(!("password" in all[0].user));
       await request("/orders/admin/" + order._id, {

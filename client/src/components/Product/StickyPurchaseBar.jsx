@@ -55,6 +55,7 @@ const StickyPurchaseBar = ({ product, handleAddToCart, handleBuyNow }) => {
 
           <button
             onClick={handleAddToCart}
+            disabled={product.stock <= 0}
             className="flex items-center gap-1 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 px-3 py-3 sm:px-5 font-semibold text-white shadow-lg transition hover:scale-105"
           >
             <ShoppingCart size={20} />
@@ -63,6 +64,7 @@ const StickyPurchaseBar = ({ product, handleAddToCart, handleBuyNow }) => {
 
           <button
             onClick={handleBuyNow}
+            disabled={product.stock <= 0}
             className="flex items-center gap-1 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-700 px-3 py-3 sm:px-5 font-semibold text-white shadow-lg transition hover:scale-105"
           >
             <Zap size={20} />

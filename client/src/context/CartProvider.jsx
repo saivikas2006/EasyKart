@@ -1,8 +1,9 @@
 import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import API from "../api/axios";
 import toast from "react-hot-toast";
 import { useAuth } from "./AuthContext";
+import { useProducts } from "./ProductContext";
 import { CartContext } from "./CartContext";
 import { useList } from "../hooks/useList";
 import {
@@ -15,10 +16,43 @@ import { calculateTotals } from "../../backend/utils/pricing";
 
 export function CartProvider({ children }) {
   const { user, isLoggedIn } = useAuth();
-  const { items: cartItems, reload, clear, loading } = useList(getCart, user?.id, isLoggedIn);
+  const { items: basket, reload, clear, loading: loadingCart } = useList(getCart, user?.id, isLoggedIn);
+  const { products, loading: loadingProducts } = useProducts();
+  const location = useLocation();
+  const [selection, setSelection] = useState(null);
+  const quantity = selection?.page === location.key ? selection.quantity : 1;
+  function setQuantity(update) {
+    setSelection((previous) => ({
+      page: location.key,
+      quantity: update(previous?.page === location.key ? previous.quantity : 1),
+    }));
+  }
+
+  // Only the checkout opened by Buy Now uses this selection. The saved cart stays separate.
+  const direct = location.pathname === "/checkout" && location.state?.buyNow;
+  const selected = direct && products.find((item) => item._id === direct.id);
+  const available = selected && selected.isActive !== false && selected.stock >= direct.quantity &&
+    Number.isInteger(direct.quantity) && direct.quantity > 0;
+  const loading = direct ? loadingProducts : loadingCart;
+  const cartItems = !direct ? basket : available ? [{ _id: selected._id, product: selected, quantity: direct.quantity }] : [];
   const [shippingAddress, setShippingAddress] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState("COD");
   const [couponCode, setCouponCode] = useState("");
+
+  function buyNow(product) {
+    if (!isLoggedIn) {
+      navigate("/login", { state: { returnTo: "/product/" + product.slug } });
+      return false;
+    }
+    if (product.stock < quantity || product.isActive === false) {
+      toast.error("That quantity is unavailable.");
+      return false;
+    }
+    setCouponCode("");
+    navigate("/checkout", { state: { buyNow: { id: product._id, quantity } } });
+    window.scrollTo(0, 0);
+    return true;
+  }
 
   async function changeCart(action, message) {
     if (!isLoggedIn) {
@@ -48,7 +82,7 @@ export function CartProvider({ children }) {
   }
 
   function adjustQuantity(id, delta) {
-    const item = cartItems.find((entry) => entry._id === id);
+    const item = basket.find((entry) => entry._id === id);
     if (!item) return;
     const quantity = item.quantity + delta;
     if (quantity < 1) return removeFromCart(id);
@@ -56,7 +90,7 @@ export function CartProvider({ children }) {
   }
 
   function completeCheckout() {
-    clear();
+    if (!direct) clear();
     setCouponCode("");
     setShippingAddress(null);
     setPaymentMethod("COD");
@@ -78,6 +112,7 @@ export function CartProvider({ children }) {
     setSubmitting(true);
     try {
       const { data } = await API.post("/checkout", {
+        buyNow: Boolean(direct),
         shippingAddress,
         paymentMethod,
         totalAmount,
@@ -100,6 +135,11 @@ export function CartProvider({ children }) {
   }
 
   const value = {
+    buyNow,
+    direct: Boolean(direct),
+    basket,
+    quantity,
+    setQuantity,
     placeOrder,
     submitting,
     cartItems,

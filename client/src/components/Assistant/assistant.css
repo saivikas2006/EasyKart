@@ -363,6 +363,9 @@
   .easy ~ .search-page {
     padding-bottom: 220px;
   }
+  .easy ~ .checkout-page .checkout-grid {
+    padding-bottom: 270px;
+  }
 }
 @media (max-width: 650px) {
   .easy {

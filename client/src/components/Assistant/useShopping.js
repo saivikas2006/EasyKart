@@ -7,7 +7,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useProducts } from "../../context/ProductContext";
 import { searchResults } from "../../utils/products";
 import { describeGifts, giftRequest, rankGifts } from "./gifts";
-import { clean, confirmed, findItems, money, position, reviewKey, selection } from "./commands";
+import { clean, confirmed, findItems, isBuyNow, money, position, reviewKey, selection } from "./commands";
 
 export const starters = ["Birthday gifts for Mom", "Show me smartphones", "Show my cart"];
 const reviewSteps = ["Review order", "Show my cart"];
@@ -20,7 +20,7 @@ export function useShopping() {
   const navigate = useNavigate();
   const location = useLocation();
   const page = location.pathname;
-  const inCart = cart.cartItems.map((row) => row.product).filter(Boolean);
+  const inCart = cart.basket.map((row) => row.product).filter(Boolean);
 
   // A spoken follow-up can arrive while React is still rendering the new page.
   function visibleItems() {
@@ -30,7 +30,8 @@ export function useShopping() {
       const slug = pathname.slice("/product/".length);
       return products.filter((product) => product.slug === slug);
     }
-    return ["/cart", "/checkout"].includes(pathname) ? inCart : [];
+    if (pathname === "/checkout") return cart.cartItems.map((row) => row.product).filter(Boolean);
+    return pathname === "/cart" ? inCart : [];
   }
 
   const gifts = useRef(null);
@@ -125,8 +126,8 @@ export function useShopping() {
         " costs " +
         money(product.price) +
         ". " +
-        (product.stock > 0 ? "Say “Add it to cart” to continue." : "It’s sold out."),
-      actions: product.stock > 0 ? ["Add it to cart", "Tell me more"] : starters,
+        (product.stock > 0 ? "Say “Buy now” or “Add it to cart”." : "It’s sold out."),
+      actions: product.stock > 0 ? ["Buy now", "Add it to cart", "Tell me more"] : starters,
     };
   }
 
@@ -139,7 +140,7 @@ export function useShopping() {
 
   async function checkout(text) {
     if (!isLoggedIn) return signIn();
-    if (!cart.itemCount) return { text: "Your cart is empty.", actions: starters };
+    if (!cart.itemCount) return { text: cart.direct ? "This item is unavailable." : "Your cart is empty.", actions: starters };
     if (page !== "/checkout") go("/checkout");
     if (/\baddress\b/.test(text)) {
       const addresses = await getAddresses();
@@ -206,7 +207,8 @@ export function useShopping() {
       const items = visibleItems();
       if (items.length === 1 && items[0].slug === openSlug) return openProduct(items[0]);
     }
-    if (/^(confirm|yes|ok|okay|sure|go ahead)\b/.test(text)) {
+    const buying = isBuyNow(text);
+    if (!buying && /^(confirm|yes|ok|okay|sure|go ahead)\b/.test(text)) {
       if (!review && !text.startsWith("confirm"))
         return { text: "Say the next action, like “Add it to cart” or “Checkout”." };
       if (!isLoggedIn || !confirmed(text, review, cart, page))
@@ -260,6 +262,9 @@ export function useShopping() {
     if (!add && !remove && /\b(cart|basket)\b/.test(text)) {
       if (!isLoggedIn) return signIn();
       go("/cart");
+      if (cart.direct) return inCart.length
+        ? { text: "Here’s your saved cart.", actions: ["Checkout"] }
+        : { text: "Your saved cart is empty.", actions: starters };
       return cart.itemCount
         ? {
             text:
@@ -281,6 +286,22 @@ export function useShopping() {
 
     const results = visibleItems();
     const current = results.length === 1 && results[0];
+    if (buying) {
+      if (page === "/checkout") return checkout(text);
+      if (!current || page === "/cart")
+        return { text: "Which product would you like? Open one first, then say “Buy now”." };
+      if (!isLoggedIn) return {
+        text: "Sign in to continue. When the product opens again, say “Buy now”.",
+        login: "/product/" + current.slug,
+      };
+      if (!cart.buyNow(current)) return { text: "That quantity isn’t available. Check the stock and try again." };
+      gifts.current = null;
+      return {
+        text: "Checkout is open for " + (cart.quantity === 1 ? "" : cart.quantity + " × ") + current.name +
+          ". Choose your delivery address, then say “Review order”.",
+        actions: checkoutSteps,
+      };
+    }
     const wantsPhone = /\b(?:smartphones?|phones?|mobiles?|iphones?|handsets?)\b/.test(text);
     const gift =
       wantsPhone && !/\b(?:gift|gifts|birthday|present|anniversary)\b/.test(text)
@@ -307,14 +328,15 @@ export function useShopping() {
         /^(it|this|that|this product|this item|this phone|that phone|last|last item|lowest)$/.test(words));
     const within = matches.filter((p) => scope.some((entry) => entry._id === p._id));
     const options = direct ? scope : within.length ? within : matches;
-    const item = selection(text, options);
+    const addCurrent = add && /^(?:add|put) (?:to |in )?(?:my )?cart$/.test(text) && current;
+    const item = addCurrent || selection(text, options);
     if (add || remove) {
       if (!isLoggedIn) return signIn(item);
       if (remove && !inCart.length) return { text: "Your cart is empty.", actions: starters };
-      if (!item || (related && !direct) || (!words && !pointer))
+      if (!item || (!addCurrent && ((related && !direct) || (!words && !pointer))))
         return { text: "Which item? Give its name or open a product first." };
       if (remove) {
-        const row = cart.cartItems.find((i) => i.product?._id === item._id);
+        const row = cart.basket.find((i) => i.product?._id === item._id);
         const done = row && (await cart.removeFromCart(row._id));
         return {
           text: done ? "Removed " + item.name + " from your cart." : "I couldn’t remove that item.",
@@ -322,7 +344,7 @@ export function useShopping() {
         };
       }
       if (item.stock <= 0) return { text: "That product is sold out." };
-      const done = await cart.addToCart(item);
+      const done = await cart.addToCart({ ...item, quantity: cart.quantity });
       return {
         text: done
           ? "Added " + item.name + ". Say “Checkout” when you’re ready."
@@ -347,7 +369,7 @@ export function useShopping() {
           money(current.price) +
           ". " +
           (current.highlights?.slice(0, 3).join(", ") || current.description),
-        actions: ["Add it to cart"],
+        actions: ["Buy now", "Add it to cart"],
       };
 
     if (!matches.length && hasItems && Number.isFinite(max))

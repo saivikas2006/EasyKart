@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { TicketPercent, CheckCircle2 } from "lucide-react";
 import toast from "react-hot-toast";
+import { usePreference } from "../../hooks/usePreference";
 import { useCart } from "../../context/CartContext";
 
 import { calculateTotals } from "../../../backend/utils/pricing";
 
 const CouponBox = () => {
   const { subtotal, setCouponCode, coupon: appliedCoupon } = useCart();
+  const [notifications] = usePreference("notifications", true);
   const [input, setInput] = useState("");
 
   const applyCoupon = () => {
@@ -76,7 +78,7 @@ const CouponBox = () => {
       )}
 
       {/* Available Coupons */}
-      <div className="mt-8 rounded-2xl bg-slate-50 p-5">
+      {notifications && <div className="mt-8 rounded-2xl bg-slate-50 p-5">
         <h3 className="mb-4 font-semibold text-slate-900">
           Available Coupons
         </h3>
@@ -104,7 +106,7 @@ const CouponBox = () => {
           </div>
 
         </div>
-      </div>
+      </div>}
     </div>
   );
 };

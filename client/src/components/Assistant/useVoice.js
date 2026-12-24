@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { englishVoice, rememberHandsFree, speechResult, spokenText } from "./speech";
+import { englishVoice, speechResult, spokenText } from "./speech";
 import { canRecord, recordSpeech } from "./microphone";
+import { usePreference } from "../../hooks/usePreference";
 
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const speech = window.SpeechSynthesisUtterance && window.speechSynthesis;
@@ -11,7 +12,8 @@ const retry = "I didn’t catch that. Speak again when you see Listening…";
 export function useVoice(onCommand, autoListen) {
   const [listening, setListening] = useState(false);
   const [active, setActive] = useState(false);
-  const [sound, setSound] = useState(Boolean(speech));
+  const [sound, setSound] = usePreference("sound", true);
+  const [rate] = usePreference("voice-rate", 1);
   const [notice, setNotice] = useState("");
   const [preview, setPreview] = useState("");
   const [stage, setStage] = useState("");
@@ -55,7 +57,6 @@ export function useVoice(onCommand, autoListen) {
       if (!session.current || document.hidden || mic.current || utterance.current) return;
 
       function ready() {
-        if (session.current === "home") rememberHandsFree(true);
         setStage("");
         setListening(backup.current ? "backup" : "browser");
       }
@@ -220,6 +221,7 @@ export function useVoice(onCommand, autoListen) {
     const voice = englishVoice(speech.getVoices?.() || []);
     if (voice) line.voice = voice;
     line.lang = voice?.lang || "en-IN";
+    line.rate = rate;
     function finish(failed) {
       if (utterance.current !== line) return;
       clearTimeout(timer.current);
