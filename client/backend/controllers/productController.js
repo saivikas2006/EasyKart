@@ -1,244 +1,90 @@
 import Product from "../models/product.js";
 
-// =====================================
-// Get All Products
-// =====================================
 export const getProducts = async (req, res) => {
-  try {
-    const products = await Product.find({ isActive: true });
+  const products = await Product.find({ isActive: true });
 
-    res.status(200).json({
-      success: true,
-      count: products.length,
-      products,
-    });
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      success: false,
-      message: "Server Error",
-    });
-  }
+  res.json({ success: true, count: products.length, products });
 };
 
-// =====================================
-// Get Single Product
-// =====================================
 export const getProduct = async (req, res) => {
-  try {
-    const product = await Product.findOne({
-      slug: req.params.slug,
-    });
+  const product = await Product.findOne({
+    slug: req.params.slug,
+  });
 
-    if (!product) {
-      return res.status(404).json({
-        success: false,
-        message: "Product Not Found",
-      });
-    }
-
-    res.status(200).json({
-      success: true,
-      product,
-    });
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      success: false,
-      message: "Server Error",
-    });
+  if (!product) {
+    return res.status(404).json({ success: false, message: "Product Not Found" });
   }
+
+  res.json({ success: true, product });
 };
 
-// =====================================
-// Get Featured Products
-// =====================================
 export const getFeaturedProducts = async (req, res) => {
-  try {
-    const products = await Product.find({
-      featured: true,
-      isActive: true,
-    });
+  const products = await Product.find({
+    featured: true,
+    isActive: true,
+  });
 
-    res.status(200).json({
-      success: true,
-      products,
-    });
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      success: false,
-      message: "Server Error",
-    });
-  }
+  res.json({ success: true, products });
 };
 
-// =====================================
-// Get Products By Category
-// =====================================
 export const getProductsByCategory = async (req, res) => {
-  try {
-    const products = await Product.find({
-      category: req.params.category,
-      isActive: true,
-    });
+  const products = await Product.find({
+    category: req.params.category,
+    isActive: true,
+  });
 
-    res.status(200).json({
-      success: true,
-      products,
-    });
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      success: false,
-      message: "Server Error",
-    });
-  }
+  res.json({ success: true, products });
 };
 
-// =====================================
-// Get Product By ID (Admin)
-// =====================================
 export const getProductById = async (req, res) => {
-  try {
-    const product = await Product.findById(req.params.id);
+  const product = await Product.findById(req.params.id);
 
-    if (!product) {
-      return res.status(404).json({
-        success: false,
-        message: "Product Not Found",
-      });
-    }
-
-    res.status(200).json({
-      success: true,
-      product,
-    });
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      success: false,
-      message: "Server Error",
-    });
+  if (!product) {
+    return res.status(404).json({ success: false, message: "Product Not Found" });
   }
+
+  res.json({ success: true, product });
 };
 
-// =====================================
-// Search Products
-// =====================================
 export const searchProducts = async (req, res) => {
-  try {
-    const keyword = req.query.keyword || "";
+  const keyword = String(req.query.keyword || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-    const products = await Product.find({
-      name: {
-        $regex: keyword,
-        $options: "i",
-      },
-      isActive: true,
-    });
+  const products = await Product.find({
+    name: {
+      $regex: keyword,
+      $options: "i",
+    },
+    isActive: true,
+  });
 
-    res.status(200).json({
-      success: true,
-      products,
-    });
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      success: false,
-      message: "Server Error",
-    });
-  }
+  res.json({ success: true, products });
 };
 
-// =====================================
-// Create Product
-// =====================================
 export const createProduct = async (req, res) => {
-  try {
-    const product = await Product.create(req.body);
+  const product = await Product.create(req.body);
 
-    res.status(201).json({
-      success: true,
-      message: "Product created successfully",
-      product,
-    });
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
+  res.status(201).json({ success: true, message: "Product created successfully", product });
 };
 
-// =====================================
-// Update Product
-// =====================================
 export const updateProduct = async (req, res) => {
-  try {
-    const product = await Product.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      {
-        new: true,
-        runValidators: true,
-      }
-    );
+  const product = await Product.findByIdAndUpdate(req.params.id, req.body, {
+    new: true,
+    runValidators: true,
+  });
 
-    if (!product) {
-      return res.status(404).json({
-        success: false,
-        message: "Product Not Found",
-      });
-    }
-
-    res.status(200).json({
-      success: true,
-      message: "Product updated successfully",
-      product,
-    });
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
+  if (!product) {
+    return res.status(404).json({ success: false, message: "Product Not Found" });
   }
+
+  res.json({ success: true, message: "Product updated successfully", product });
 };
 
-// =====================================
-// Delete Product
-// =====================================
 export const deleteProduct = async (req, res) => {
-  try {
-    const product = await Product.findByIdAndDelete(req.params.id);
+  const product = await Product.findByIdAndDelete(req.params.id);
 
-    if (!product) {
-      return res.status(404).json({
-        success: false,
-        message: "Product Not Found",
-      });
-    }
-
-    res.status(200).json({
-      success: true,
-      message: "Product deleted successfully",
-    });
-  } catch (error) {
-    console.error(error);
-
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
+  if (!product) {
+    return res.status(404).json({ success: false, message: "Product Not Found" });
   }
+
+  res.json({ success: true, message: "Product deleted successfully" });
 };

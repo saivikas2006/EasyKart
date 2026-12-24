@@ -5,7 +5,7 @@ const FeaturedCollections = () => {
   return (
     <section
       id="featured-collections"
-      className="mx-auto max-w-7xl px-6 py-16"
+      className="mx-auto max-w-7xl px-3 py-9 md:px-6 md:py-16"
     >
       {/* Section Heading */}
       <div className="mb-12 text-center">
@@ -13,7 +13,7 @@ const FeaturedCollections = () => {
           Featured Collections
         </span>
 
-        <h2 className="mt-4 text-4xl font-bold text-slate-900">
+        <h2 className="mt-4 text-2xl md:text-4xl font-bold text-slate-900">
           Curated Just for You
         </h2>
 

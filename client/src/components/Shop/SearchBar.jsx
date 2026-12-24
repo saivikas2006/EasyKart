@@ -1,18 +1,10 @@
 import { useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  FiSearch,
-  FiMic,
-  FiCamera,
-} from "react-icons/fi";
+import { FiSearch, FiMic, FiCamera } from "react-icons/fi";
 
 import SearchSuggestions from "../Search/SearchSuggestions";
 
-const SearchBar = ({
-  query,
-  setQuery,
-  filteredProducts,
-}) => {
+const SearchBar = ({ query, setQuery, filteredProducts }) => {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
 
@@ -22,31 +14,7 @@ const SearchBar = ({
     navigate(`/search?q=${encodeURIComponent(query)}`);
   };
 
-  const handleVoiceSearch = () => {
-    const SpeechRecognition =
-      window.SpeechRecognition ||
-      window.webkitSpeechRecognition;
-
-    if (!SpeechRecognition) {
-      alert("Voice search is not supported in this browser.");
-      return;
-    }
-
-    const recognition = new SpeechRecognition();
-
-    recognition.lang = "en-IN";
-    recognition.interimResults = false;
-
-    recognition.start();
-
-    recognition.onresult = (event) => {
-      const text = event.results[0][0].transcript;
-
-      setQuery(text);
-
-      navigate(`/search?q=${encodeURIComponent(text)}`);
-    };
-  };
+  const handleVoiceSearch = () => window.dispatchEvent(new Event("easy-voice-search"));
 
   const handleImageSearch = () => {
     fileInputRef.current?.click();
@@ -64,31 +32,10 @@ const SearchBar = ({
   };
 
   return (
-    <div className="flex justify-center pl-10">
+    <div className="flex justify-start">
       <div className="relative w-full max-w-[650px]">
-
-        <div
-          className="
-            flex
-            h-14
-            items-center
-            overflow-hidden
-            rounded-full
-            border
-            border-slate-200
-            bg-white
-            px-5
-            shadow-lg
-            transition-all
-            focus-within:border-blue-500
-            focus-within:ring-4
-            focus-within:ring-blue-100
-          "
-        >
-          <button
-            onClick={handleSearch}
-            className="mr-3 text-slate-500 hover:text-blue-600"
-          >
+        <div className="flex h-11 md:h-14 items-center overflow-hidden rounded-full border border-slate-200 bg-white px-3 shadow-sm transition-all focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-100">
+          <button onClick={handleSearch} className="mr-3 text-slate-500 hover:text-blue-600">
             <FiSearch size={22} />
           </button>
 
@@ -101,14 +48,8 @@ const SearchBar = ({
                 handleSearch();
               }
             }}
-            placeholder="Search products, brands & categories..."
-            className="
-              flex-1
-              bg-transparent
-              text-slate-700
-              outline-none
-              placeholder:text-slate-400
-            "
+            aria-label="Search the shop" placeholder="Search shop"
+            className="min-w-0 flex-1 bg-transparent text-slate-700 outline-none placeholder:text-slate-400"
           />
 
           <div className="mx-3 h-6 w-px bg-slate-300" />
@@ -129,20 +70,10 @@ const SearchBar = ({
             <FiCamera size={20} />
           </button>
 
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            hidden
-            onChange={handleImageUpload}
-          />
+          <input ref={fileInputRef} type="file" accept="image/*" hidden onChange={handleImageUpload} />
         </div>
 
-        <SearchSuggestions
-          query={query}
-          results={filteredProducts}
-        />
-
+        <SearchSuggestions query={query} results={filteredProducts} />
       </div>
     </div>
   );

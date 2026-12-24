@@ -1,25 +1,13 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useList } from "../../hooks/useList";
 import { Trash2, Search } from "lucide-react";
 
 import AdminLayout from "../../components/Admin/AdminLayout";
 import { getAllUsers, deleteUser } from "../../api/userApi";
 
 const Customers = () => {
-  const [customers, setCustomers] = useState([]);
+  const { items: customers, reload: fetchCustomers } = useList(getAllUsers);
   const [search, setSearch] = useState("");
-
-  const fetchCustomers = async () => {
-    try {
-      const data = await getAllUsers();
-      setCustomers(data);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  useEffect(() => {
-    fetchCustomers();
-  }, []);
 
   const handleDelete = async (id) => {
     const confirmDelete = window.confirm(

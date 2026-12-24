@@ -3,7 +3,8 @@ import { useWishlist } from "../../context/WishlistContext";
 import WishlistCard from "../../components/Wishlist/WishlistCard";
 
 const Wishlist = () => {
-  const { wishlist } = useWishlist();
+  const { wishlist, loading } = useWishlist();
+  if (loading) return <p className="p-8">Loading wishlist…</p>;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
@@ -33,7 +34,7 @@ const Wishlist = () => {
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {wishlist.map((product) => (
             <WishlistCard
-              key={product.id}
+              key={product._id}
               product={product}
             />
           ))}

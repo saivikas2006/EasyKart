@@ -2,7 +2,7 @@ import HeroSlider from "./HeroSlider";
 
 function Hero() {
   return (
-    <section className="max-w-screen-2xl mx-auto px-6 mt-10">
+    <section className="mx-auto mt-3 max-w-[1600px] px-3 sm:mt-6 sm:px-6">
       <HeroSlider />
     </section>
   );

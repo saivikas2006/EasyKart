@@ -1,25 +1,21 @@
-import axios from "axios";
-
-const API = axios.create({
-  baseURL: "https://easykart-slu7.onrender.com/api/categories",
-});
+import API from "./axios";
 
 export const getCategories = async () => {
-  const { data } = await API.get("/");
+  const { data } = await API.get("/categories");
   return data.categories;
 };
 
 export const createCategory = async (category) => {
-  const { data } = await API.post("/", category);
+  const { data } = await API.post("/categories", category);
   return data.category;
 };
 
 export const updateCategory = async (id, category) => {
-  const { data } = await API.put(`/${id}`, category);
+  const { data } = await API.put(`/categories/${id}`, category);
   return data.category;
 };
 
 export const deleteCategory = async (id) => {
-  const { data } = await API.delete(`/${id}`);
+  const { data } = await API.delete(`/categories/${id}`);
   return data;
 };

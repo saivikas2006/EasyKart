@@ -34,7 +34,7 @@ const WishlistCard = ({ product }) => {
 
   const handleRemoveWishlist = (e) => {
     e.preventDefault();
-    removeFromWishlist(item._id || item.id);
+    removeFromWishlist(product._id);
   };
 
   return (
@@ -50,6 +50,7 @@ const WishlistCard = ({ product }) => {
         )}
 
         <button
+          aria-label="Remove from wishlist"
           onClick={handleRemoveWishlist}
           className="absolute right-4 top-4 z-10 rounded-full bg-white p-2 shadow transition hover:bg-red-500 hover:text-white"
         >

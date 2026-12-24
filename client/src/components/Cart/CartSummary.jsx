@@ -3,14 +3,10 @@ import { Link } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
 
 const CartSummary = () => {
-  const { subtotal } = useCart();
-
-  const shipping = subtotal >= 999 ? 0 : 99;
-  const gst = Math.round(subtotal * 0.18);
-  const total = subtotal + shipping + gst;
+  const { subtotal, shipping, gst, discount, total } = useCart();
 
   return (
-    <aside className="sticky top-24 h-fit rounded-3xl bg-white p-6 shadow-sm">
+    <aside className="sticky top-24 h-fit rounded-3xl bg-white p-4 sm:p-6 shadow-sm">
 
       <h2 className="text-2xl font-bold text-slate-800">
         Order Summary
@@ -43,6 +39,9 @@ const CartSummary = () => {
           <span>₹{gst.toLocaleString()}</span>
         </div>
 
+        {discount > 0 && <div className="flex justify-between text-green-700">
+          <span>Discount</span><span>−₹{discount.toLocaleString()}</span>
+        </div>}
       </div>
 
       <hr className="my-6" />

@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Star } from "lucide-react";
-import products from "../../../data/products";
+import { useProducts } from "../../../context/ProductContext";
 
 const RecentlyViewed = () => {
+  const { products } = useProducts();
   // Temporary: Show first 4 products
   // Later replace with products from localStorage
   const recentProducts = products.slice(0, 4);

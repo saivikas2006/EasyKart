@@ -1,33 +1,23 @@
-import dotenv from "dotenv";
+import "dotenv/config";
 import mongoose from "mongoose";
-
 import connectDB from "./config/db.js";
-import Product from "./models/Product.js";
-
+import Product from "./models/product.js";
 import products from "./data/products.js";
 
-dotenv.config();
-
-const seedProducts = async () => {
-  try {
-    // Connect MongoDB
-    await connectDB();
-
-    console.log("🗑 Clearing old products...");
-
-    await Product.deleteMany();
-
-    console.log("📦 Inserting products...");
-
-    await Product.insertMany(products);
-
-    console.log(`✅ ${products.length} Products Imported Successfully`);
-
-    process.exit();
-  } catch (error) {
-    console.error(error);
-    process.exit(1);
-  }
-};
-
-seedProducts();
+await connectDB();
+try {
+  // Keep existing products and the IDs referenced by carts and orders.
+  const result = await Product.bulkWrite(
+    products.map((product) => ({
+      updateOne: {
+        filter: { slug: product.slug },
+        update: { $setOnInsert: product },
+        upsert: true,
+        timestamps: false,
+      },
+    })),
+  );
+  console.log(`Added ${result.upsertedCount} products. Existing products kept.`);
+} finally {
+  await mongoose.disconnect();
+}

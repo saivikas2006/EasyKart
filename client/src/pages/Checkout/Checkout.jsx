@@ -6,12 +6,12 @@ import OrderSummary from "../../components/Checkout/OrderSummary";
 
 const Checkout = () => {
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="checkout-page min-h-screen bg-slate-50">
       <CheckoutHero />
 
-      <div className="mx-auto grid max-w-7xl gap-8 px-6 py-10 lg:grid-cols-3">
+      <div className="checkout-grid mx-auto grid grid-cols-1 max-w-7xl gap-4 px-3 py-5 md:gap-6 md:px-6 md:py-10 pb-24 lg:grid-cols-3">
         {/* Left Side */}
-        <div className="space-y-8 lg:col-span-2">
+        <div className="min-w-0 space-y-4 md:space-y-8 lg:col-span-2">
           <CheckoutForm />
           <PaymentMethods />
           <CouponBox />

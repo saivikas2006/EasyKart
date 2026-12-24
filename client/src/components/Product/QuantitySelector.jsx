@@ -1,4 +1,4 @@
-const QuantitySelector = ({ quantity, setQuantity }) => {
+const QuantitySelector = ({ quantity, setQuantity, stock }) => {
   const increaseQuantity = () => {
     setQuantity((prev) => prev + 1);
   };
@@ -17,6 +17,8 @@ const QuantitySelector = ({ quantity, setQuantity }) => {
 
       <div className="flex w-fit items-center overflow-hidden rounded-lg border border-gray-300">
         <button
+          aria-label="Decrease quantity"
+          disabled={quantity <= 1}
           onClick={decreaseQuantity}
           className="h-12 w-12 text-xl font-bold transition hover:bg-gray-100"
         >
@@ -28,6 +30,8 @@ const QuantitySelector = ({ quantity, setQuantity }) => {
         </div>
 
         <button
+          aria-label="Increase quantity"
+          disabled={quantity >= stock}
           onClick={increaseQuantity}
           className="h-12 w-12 text-xl font-bold transition hover:bg-gray-100"
         >

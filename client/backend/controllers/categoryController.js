@@ -1,76 +1,28 @@
 import Category from "../models/Category.js";
 
-// Get All Categories
 export const getCategories = async (req, res) => {
-  try {
-    const categories = await Category.find().sort({ name: 1 });
+  const categories = await Category.find().sort({ name: 1 });
 
-    res.status(200).json({
-      success: true,
-      categories,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: "Server Error",
-    });
-  }
+  res.json({ success: true, categories });
 };
 
-// Create Category
 export const createCategory = async (req, res) => {
-  try {
-    const category = await Category.create(req.body);
+  const category = await Category.create(req.body);
 
-    res.status(201).json({
-      success: true,
-      category,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
+  res.status(201).json({ success: true, category });
 };
 
-// Update Category
 export const updateCategory = async (req, res) => {
-  try {
-    const category = await Category.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      {
-        new: true,
-        runValidators: true,
-      }
-    );
+  const category = await Category.findByIdAndUpdate(req.params.id, req.body, {
+    new: true,
+    runValidators: true,
+  });
 
-    res.json({
-      success: true,
-      category,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
+  res.json({ success: true, category });
 };
 
-// Delete Category
 export const deleteCategory = async (req, res) => {
-  try {
-    await Category.findByIdAndDelete(req.params.id);
+  await Category.findByIdAndDelete(req.params.id);
 
-    res.json({
-      success: true,
-      message: "Category Deleted",
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
+  res.json({ success: true, message: "Category Deleted" });
 };

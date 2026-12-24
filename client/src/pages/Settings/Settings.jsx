@@ -19,7 +19,7 @@ import { useAuth } from "../../context/AuthContext";
 function Settings() {
   const navigate = useNavigate();
 
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
 
   const [notifications, setNotifications] = useState(true);
 

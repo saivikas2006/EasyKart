@@ -75,7 +75,7 @@ const Pagination = ({
         {getPages().map((page, index) =>
           page === "..." ? (
             <span
-              key={index}
+              key={`gap-${index}`}
               className="px-2 text-slate-400"
             >
               ...

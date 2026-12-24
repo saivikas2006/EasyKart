@@ -1,3 +1,4 @@
+import { defaultFilters } from "../../../utils/products";
 import { X } from "lucide-react";
 
 const ActiveFilterBar = ({ filters, removeFilter, clearFilters }) => {
@@ -31,9 +32,9 @@ const ActiveFilterBar = ({ filters, removeFilter, clearFilters }) => {
   }
 
   // Price
-  if (filters.maxPrice < 200000) {
+  if (filters.maxPrice < defaultFilters.maxPrice) {
     activeFilters.push({
-      type: "price",
+      type: "maxPrice",
       value: filters.maxPrice,
       label: `₹0 - ₹${filters.maxPrice.toLocaleString()}`,
     });
@@ -42,7 +43,7 @@ const ActiveFilterBar = ({ filters, removeFilter, clearFilters }) => {
   // Stock
   if (filters.inStock) {
     activeFilters.push({
-      type: "stock",
+      type: "inStock",
       value: true,
       label: "In Stock",
     });
@@ -52,12 +53,8 @@ const ActiveFilterBar = ({ filters, removeFilter, clearFilters }) => {
 
   return (
     <div className="border-b border-slate-200 bg-slate-50 px-8 py-4">
-
       <div className="flex flex-wrap items-center gap-3">
-
-        <span className="text-sm font-semibold text-slate-600">
-          Active Filters
-        </span>
+        <span className="text-sm font-semibold text-slate-600">Active Filters</span>
 
         {activeFilters.map((filter, index) => (
           <button
@@ -77,9 +74,7 @@ const ActiveFilterBar = ({ filters, removeFilter, clearFilters }) => {
         >
           Clear All
         </button>
-
       </div>
-
     </div>
   );
 };

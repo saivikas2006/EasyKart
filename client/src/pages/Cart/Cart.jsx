@@ -11,7 +11,7 @@ import Newsletter from "../../components/Shop/Newsletter/Newsletter";
 import { useCart } from "../../context/CartContext";
 
 const Cart = () => {
-  const { cartItems } = useCart();
+  const { cartItems, loading } = useCart();
 
   return (
     <>
@@ -19,18 +19,18 @@ const Cart = () => {
 
       <main className="min-h-screen bg-slate-50">
 
-        <div className="mx-auto max-w-[1600px] px-6 py-8">
+        <div className="mx-auto max-w-[1600px] px-3 py-4 md:px-6 md:py-8">
 
           <CartHero />
 
-          {cartItems.length === 0 ? (
+          {loading ? <p>Loading cart…</p> : cartItems.length === 0 ? (
 
             <EmptyCart />
 
           ) : (
 
             <>
-              <section className="mt-8 grid gap-8 lg:grid-cols-[1fr_400px]">
+              <section className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_350px]">
 
                 <CartItems />
 

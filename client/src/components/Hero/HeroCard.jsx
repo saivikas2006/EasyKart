@@ -1,159 +1,55 @@
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 
 const themes = {
-  blue: {
-    badge: "bg-blue-100 text-blue-700",
-    button: "bg-blue-600 hover:bg-blue-700",
-    text: "text-blue-600",
-  },
-  purple: {
-    badge: "bg-purple-100 text-purple-700",
-    button: "bg-purple-600 hover:bg-purple-700",
-    text: "text-purple-600",
-  },
-  green: {
-    badge: "bg-green-100 text-green-700",
-    button: "bg-green-600 hover:bg-green-700",
-    text: "text-green-600",
-  },
+  blue: ["bg-blue-50", "text-blue-700", "bg-blue-600 hover:bg-blue-700"],
+  purple: ["bg-purple-50", "text-purple-700", "bg-purple-600 hover:bg-purple-700"],
+  green: ["bg-emerald-50", "text-emerald-800", "bg-emerald-700 hover:bg-emerald-800"],
 };
 
-function HeroCard({ banner, active }) {
-  const theme = themes[banner.color];
-
+export default function HeroCard({ banner, active }) {
+  const [background, color, button] = themes[banner.color];
   return (
     <div
-      className={`
-        absolute inset-0 overflow-hidden
-        transition-all duration-1000 ease-in-out
-        ${active ? "opacity-100" : "opacity-0 pointer-events-none"}
-      `}
+      inert={!active}
+      aria-hidden={!active}
+      className={`absolute inset-0 overflow-hidden transition-opacity duration-700 ${background} ${active ? "opacity-100" : "pointer-events-none opacity-0"}`}
     >
-      {/* Banner Image */}
-      <motion.img
+      <img
         src={banner.image}
-        alt={banner.title}
-        animate={{
-          scale: active ? 1.08 : 1,
-        }}
-        transition={{
-          duration: 6,
-          ease: "linear",
-        }}
-        className="w-full h-full object-cover"
+        alt=""
+        className="absolute inset-x-0 bottom-0 h-[60%] w-full object-cover object-[94%_center] sm:h-full sm:object-center"
       />
-
-      {/* Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-r from-white/80 via-white/30 to-transparent" />
-
-      {/* Content */}
-      <div className="absolute inset-0 flex items-center">
-        <motion.div
-          key={banner.title}
-          initial={{ opacity: 0, x: -80 }}
-          animate={{
-            opacity: active ? 1 : 0,
-            x: active ? 0 : -80,
-          }}
-          transition={{
-            duration: 0.8,
-            ease: "easeOut",
-          }}
-          className="ml-20 max-w-xl"
+      <div
+        className={`absolute inset-0 [mask-image:linear-gradient(black_41%,transparent_61%)] sm:hidden ${background}`}
+      />
+      <div className="absolute inset-0 hidden bg-gradient-to-r from-white/80 via-white/25 to-transparent sm:block" />
+      <div className="relative flex h-full flex-col items-start px-5 pt-6 sm:w-[54%] sm:justify-center sm:px-0 sm:pl-[6%] sm:pt-0">
+        <span
+          className={`rounded-full bg-white/80 px-3 py-1.5 text-[10px] font-bold tracking-widest md:px-4 md:text-xs ${color}`}
         >
-          {/* Badge */}
-          <motion.span
-            animate={{ y: [0, -6, 0] }}
-            transition={{
-              duration: 2,
-              repeat: Infinity,
-            }}
-            className={`inline-block px-5 py-2 rounded-full font-semibold shadow-md mb-6 ${theme.badge}`}
+          {banner.badge}
+        </span>
+        <h1 className="mt-3 max-w-xl text-balance text-[clamp(1.6rem,7.5vw,2rem)] font-black leading-[1.1] tracking-tight text-slate-900 sm:text-[clamp(1.95rem,4.35vw,4rem)] lg:mt-5">
+          {banner.title}
+        </h1>
+        <p className="mt-4 hidden max-w-lg text-sm leading-relaxed text-slate-700 sm:block lg:text-lg">
+          {banner.description}
+        </p>
+        <div className="mt-4 flex items-center gap-2 text-xs font-semibold min-[380px]:gap-3 min-[380px]:text-sm lg:mt-7 lg:gap-4 lg:text-base">
+          <Link
+            to={"/category/" + banner.category}
+            className={`rounded-xl px-3 py-3 text-white shadow-md lg:px-6 lg:py-4 ${button}`}
           >
-            {banner.badge}
-          </motion.span>
-
-          {/* Title */}
-          <motion.h1
-            initial={{ opacity: 0, y: 40 }}
-            animate={{
-              opacity: active ? 1 : 0,
-              y: active ? 0 : 40,
-            }}
-            transition={{
-              delay: 0.2,
-              duration: 0.8,
-            }}
-            className="text-6xl font-black text-gray-900 leading-tight"
+            {banner.button}
+          </Link>
+          <Link
+            to="/shop"
+            className={`rounded-xl border border-current bg-white/70 px-3 py-3 hover:bg-white lg:px-6 lg:py-4 ${color}`}
           >
-            {banner.title}
-          </motion.h1>
-
-          {/* Description */}
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{
-              opacity: active ? 1 : 0,
-            }}
-            transition={{
-              delay: 0.5,
-              duration: 0.8,
-            }}
-            className="mt-6 text-lg text-gray-700 leading-8 max-w-lg"
-          >
-            {banner.description}
-          </motion.p>
-
-          {/* Buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{
-              opacity: active ? 1 : 0,
-              y: active ? 0 : 30,
-            }}
-            transition={{
-              delay: 0.8,
-              duration: 0.7,
-            }}
-            className="mt-10 flex gap-5"
-          >
-            {/* Shop Now */}
-            <Link
-              to={`/category/${banner.category}`}
-              className={`
-                px-8 py-4 rounded-xl
-                text-white font-semibold
-                shadow-xl
-                transition-all duration-300
-                hover:scale-105 hover:-translate-y-1
-                ${theme.button}
-              `}
-            >
-              {banner.button}
-            </Link>
-
-            {/* Explore */}
-            <Link
-              to="/shop"
-              className={`
-                px-8 py-4 rounded-xl
-                border-2 border-current
-                font-semibold
-                backdrop-blur-md
-                transition-all duration-300
-                hover:scale-105 hover:-translate-y-1
-                hover:bg-gray-900 hover:text-white
-                ${theme.text}
-              `}
-            >
-              Explore More
-            </Link>
-          </motion.div>
-        </motion.div>
+            Explore More
+          </Link>
+        </div>
       </div>
     </div>
   );
 }
-
-export default HeroCard;

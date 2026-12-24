@@ -1,10 +1,6 @@
-import axios from "axios";
-
-const API = axios.create({
-  baseURL: "https://easykart-slu7.onrender.com/api/analytics",
-});
+import API from "./axios";
 
 export const getAnalytics = async () => {
-  const { data } = await API.get("/");
+  const { data } = await API.get("/analytics");
   return data;
 };

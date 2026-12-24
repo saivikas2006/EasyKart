@@ -1,16 +1,17 @@
 import mongoose from "mongoose";
 
-const connectDB = async () => {
-  try {
-    const conn = await mongoose.connect(process.env.MONGO_URI);
-
-    console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
-    console.log(`📦 Database: ${conn.connection.name}`);
-  } catch (error) {
-    console.error("❌ MongoDB Connection Error:");
-    console.error(error);
-    process.exit(1);
+export default async function connectDB() {
+  if (!process.env.MONGO_URI) {
+    throw new Error("Set MONGO_URI in client/backend/.env or the server environment.");
   }
-};
-
-export default connectDB;
+  const local = process.env.MONGO_URI.startsWith("mongodb://127.0.0.1:27017/");
+  try {
+    await mongoose.connect(process.env.MONGO_URI, local ? { serverSelectionTimeoutMS: 5000 } : {});
+    console.log("Connected to MongoDB");
+  } catch {
+    if (local) {
+      throw new Error("Cannot connect to MongoDB at 127.0.0.1:27017. Check the MongoDB service in Windows Services and try again.");
+    }
+    throw new Error("MongoDB connection failed. Check MONGO_URI and database access.");
+  }
+}

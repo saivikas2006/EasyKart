@@ -1,12 +1,11 @@
 import { Link } from "react-router-dom";
 
-// Update this path according to your project
-import ProductCard from "../Shop/ShopWorkspace/ProductCard";
+import ProductCard from "../common/ProductCard";
 
-// Update this path according to your products file
-import products from "../../data/products";
+import { useProducts } from "../../context/ProductContext";
 
 const RecommendedProducts = () => {
+  const { products } = useProducts();
   // Display first 4 products
   const recommended = products.slice(0, 4);
 
@@ -40,7 +39,7 @@ const RecommendedProducts = () => {
 
       {/* Products */}
 
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
 
         {recommended.map((product) => (
 

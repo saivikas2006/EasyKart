@@ -18,7 +18,7 @@ function TrendingProducts() {
 
   if (loading) {
     return (
-      <section className="py-20">
+      <section className="py-9 lg:py-16">
         <div className="flex h-60 items-center justify-center">
           <p className="text-xl font-semibold text-slate-600">
             Loading Trending Products...
@@ -37,11 +37,11 @@ function TrendingProducts() {
     .slice(0, 8);
 
   return (
-    <section className="py-20 bg-white">
-      <div className="max-w-7xl mx-auto px-6">
+    <section className="py-9 lg:py-16 bg-white">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6">
 
         {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-12">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-5 md:mb-10">
 
           <div>
             <div className="flex items-center gap-4">
@@ -51,7 +51,7 @@ function TrendingProducts() {
               </div>
 
               <div>
-                <h2 className="text-4xl lg:text-5xl font-extrabold text-slate-900">
+                <h2 className="text-2xl md:text-4xl lg:text-5xl font-extrabold text-slate-900">
                   Trending Products
                 </h2>
 
@@ -64,7 +64,7 @@ function TrendingProducts() {
           </div>
 
           {/* Navigation */}
-          <div className="mt-8 flex items-center gap-3 lg:mt-0">
+          <div className="mt-4 flex items-center gap-3 lg:mt-0">
 
             <button
               onClick={() => swiperRef.current?.slidePrev()}
@@ -82,7 +82,7 @@ function TrendingProducts() {
 
             <Link
               to="/shop"
-              className="ml-3 rounded-full border border-blue-600 px-5 py-2.5 font-semibold text-blue-600 transition hover:bg-blue-600 hover:text-white"
+              className="rounded-full border border-blue-600 px-5 py-2.5 font-semibold text-blue-600 transition hover:bg-blue-600 hover:text-white"
             >
               View All
             </Link>

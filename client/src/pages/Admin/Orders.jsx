@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useList } from "../../hooks/useList";
 import {
   Search,
   Eye,
@@ -13,23 +14,10 @@ import {
 } from "../../api/orderApi";
 
 const Orders = () => {
-  const [orders, setOrders] = useState([]);
+  const { items: orders, reload: fetchOrders } = useList(getAllOrders);
   const [search, setSearch] = useState("");
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [showModal, setShowModal] = useState(false);
-
-  const fetchOrders = async () => {
-    try {
-      const data = await getAllOrders();
-      setOrders(data);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  useEffect(() => {
-    fetchOrders();
-  }, []);
 
   const changeStatus = async (id, status) => {
     try {
@@ -151,7 +139,7 @@ const Orders = () => {
                         className="border rounded px-2 py-1"
                       >
                         <option>Pending</option>
-                        <option>Processing</option>
+                        <option>Confirmed</option>
                         <option>Shipped</option>
                         <option>Delivered</option>
                         <option>Cancelled</option>

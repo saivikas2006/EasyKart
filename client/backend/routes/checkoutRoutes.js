@@ -1,17 +1,15 @@
+import protect from "../middleware/authMiddleware.js";
 import express from "express";
 import { checkout } from "../controllers/checkoutController.js";
 
 const router = express.Router();
-
-// Test Route
 router.get("/", (req, res) => {
   res.json({
     success: true,
     message: "Checkout API Working ✅",
   });
 });
-
-// Checkout
+router.use(protect);
 router.post("/", checkout);
 
 export default router;

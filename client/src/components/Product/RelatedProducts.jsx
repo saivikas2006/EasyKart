@@ -1,3 +1,5 @@
+import { useCart } from "../../context/CartContext";
+import { useWishlist } from "../../context/WishlistContext";
 import { Link } from "react-router-dom";
 import { ShoppingCart, Heart, ArrowRight, Star } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -7,12 +9,10 @@ import "swiper/css";
 import "swiper/css/navigation";
 
 const RelatedProducts = ({ products = [], currentProduct }) => {
+  const { addToCart } = useCart();
+  const { toggleWishlist, isWishlisted } = useWishlist();
   const related = products
-    .filter(
-      (item) =>
-        item.category === currentProduct.category &&
-        item.id !== currentProduct.id
-    )
+    .filter((item) => item.category === currentProduct.category && item.id !== currentProduct.id)
     .slice(0, 8);
 
   if (!related.length) return null;
@@ -22,13 +22,9 @@ const RelatedProducts = ({ products = [], currentProduct }) => {
       {/* Heading */}
       <div className="mb-8 flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold text-slate-900">
-            Related Products
-          </h2>
+          <h2 className="text-3xl font-bold text-slate-900">Related Products</h2>
 
-          <p className="mt-2 text-slate-500">
-            You may also like these products.
-          </p>
+          <p className="mt-2 text-slate-500">You may also like these products.</p>
         </div>
 
         <Link
@@ -53,21 +49,7 @@ const RelatedProducts = ({ products = [], currentProduct }) => {
       >
         {related.map((item) => (
           <SwiperSlide key={item.id}>
-            <div
-              className="
-                group
-                overflow-hidden
-                rounded-[28px]
-                border
-                border-slate-200
-                bg-white
-                shadow-md
-                transition-all
-                duration-300
-                hover:-translate-y-2
-                hover:shadow-xl
-              "
-            >
+            <div className="group overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-md transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
               {/* Image */}
               <div className="relative bg-slate-50 p-8">
                 {/* Discount Badge */}
@@ -82,27 +64,17 @@ const RelatedProducts = ({ products = [], currentProduct }) => {
                 />
 
                 <button
-                  className="
-                    absolute
-                    right-4
-                    top-4
-                    rounded-full
-                    bg-white
-                    p-2
-                    shadow-md
-                    transition
-                    hover:text-red-500
-                  "
+                  aria-label={`Toggle wishlist for ${item.name}`}
+                  onClick={() => toggleWishlist(item)}
+                  className="absolute right-4 top-4 rounded-full bg-white p-2 shadow-md transition hover:text-red-500"
                 >
-                  <Heart size={18} />
+                  <Heart size={18} fill={isWishlisted(item._id) ? "currentColor" : "none"} />
                 </button>
               </div>
 
               {/* Content */}
               <div className="space-y-4 p-6">
-                <span className="text-sm font-semibold text-blue-600">
-                  {item.brand}
-                </span>
+                <span className="text-sm font-semibold text-blue-600">{item.brand}</span>
 
                 <h3 className="line-clamp-2 min-h-[56px] text-lg font-semibold text-slate-900">
                   {item.name}
@@ -110,17 +82,10 @@ const RelatedProducts = ({ products = [], currentProduct }) => {
 
                 {/* Rating */}
                 <div className="flex items-center gap-2">
-                  <Star
-                    size={16}
-                    className="fill-yellow-400 text-yellow-400"
-                  />
-                  <span className="font-medium">
-                    {item.rating}
-                  </span>
+                  <Star size={16} className="fill-yellow-400 text-yellow-400" />
+                  <span className="font-medium">{item.rating}</span>
 
-                  <span className="text-sm text-slate-500">
-                    ({item.reviews})
-                  </span>
+                  <span className="text-sm text-slate-500">({item.reviews})</span>
                 </div>
 
                 {/* Price */}
@@ -138,32 +103,15 @@ const RelatedProducts = ({ products = [], currentProduct }) => {
                 <div className="flex gap-3">
                   <Link
                     to={`/product/${item.slug}`}
-                    className="
-                      flex-1
-                      rounded-xl
-                      bg-gradient-to-r
-                      from-blue-600
-                      to-violet-600
-                      py-3
-                      text-center
-                      font-semibold
-                      text-white
-                      transition
-                      hover:opacity-90
-                    "
+                    className="flex-1 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 py-3 text-center font-semibold text-white transition hover:opacity-90"
                   >
                     View Details
                   </Link>
 
                   <button
-                    className="
-                      rounded-xl
-                      border
-                      border-slate-300
-                      p-3
-                      transition
-                      hover:bg-slate-100
-                    "
+                    onClick={() => addToCart(item)}
+                    aria-label={`Add ${item.name} to cart`}
+                    className="rounded-xl border border-slate-300 p-3 transition hover:bg-slate-100"
                   >
                     <ShoppingCart size={20} />
                   </button>

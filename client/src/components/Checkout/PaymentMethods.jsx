@@ -1,7 +1,5 @@
 import {
   Smartphone,
-  CreditCard,
-  Landmark,
   Wallet,
   CheckCircle2,
 } from "lucide-react";
@@ -13,7 +11,7 @@ const paymentOptions = [
   {
     id: "RAZORPAY",
     title: "Online Payment",
-    subtitle: "UPI, Cards, Wallets & Net Banking",
+    subtitle: "Demo only. Payment will stay pending.",
     icon: Smartphone,
   },
   {
@@ -29,7 +27,7 @@ const PaymentMethods = () => {
   const { paymentMethod, setPaymentMethod } = useCart();
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-lg">
+    <div className="rounded-3xl border border-slate-200 bg-white p-4 sm:p-6 shadow-lg">
       {/* Heading */}
       <div className="mb-8">
         <h2 className="text-2xl font-bold text-slate-900">
@@ -96,7 +94,7 @@ const PaymentMethods = () => {
       {/* Security Notice */}
       <div className="mt-8 rounded-2xl border border-green-200 bg-green-50 p-4">
         <p className="text-sm font-medium text-green-700">
-          🔒 Your payment information is encrypted and securely processed.
+          {paymentMethod === "COD" ? "Pay on delivery." : "No money will be collected online."}
         </p>
       </div>
     </div>

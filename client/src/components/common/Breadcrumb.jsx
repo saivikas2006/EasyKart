@@ -3,10 +3,10 @@ import { ChevronRight, House } from "lucide-react";
 
 const Breadcrumb = ({ items = [] }) => {
   return (
-    <nav className="flex items-center gap-2 text-sm text-gray-500 mb-8">
+    <nav className="mb-4 flex flex-wrap items-center gap-1 text-xs text-gray-500 sm:mb-6 sm:gap-2 sm:text-sm">
       <Link
         to="/"
-        className="flex items-center gap-2 hover:text-blue-600 transition"
+        className="flex min-w-0 items-center gap-1 sm:gap-2 hover:text-blue-600 transition"
       >
         <House size={16} />
         Home
@@ -15,7 +15,7 @@ const Breadcrumb = ({ items = [] }) => {
       {items.map((item, index) => (
         <div
           key={index}
-          className="flex items-center gap-2"
+          className="flex min-w-0 items-center gap-1 sm:gap-2"
         >
           <ChevronRight size={16} />
 
@@ -27,7 +27,7 @@ const Breadcrumb = ({ items = [] }) => {
               {item.label}
             </Link>
           ) : (
-            <span className="font-semibold text-gray-800">
+            <span className="truncate font-semibold text-gray-800">
               {item.label}
             </span>
           )}

@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 
 const CollectionCard = ({ item }) => {
   return (
-    <Link to={`/shop?category=${item.slug}`}>
+    <Link to={item.slug === "computers" ? "/search?q=laptop" : `/shop?category=${item.slug}`}>
       <motion.div
         whileHover={{ y: -8 }}
         transition={{ duration: 0.3 }}
@@ -26,13 +26,13 @@ const CollectionCard = ({ item }) => {
         <div className="absolute inset-0 bg-black/20" />
 
         {/* Content */}
-        <div className="relative flex h-full flex-col justify-between p-8 text-white">
+        <div className="relative flex h-full flex-col justify-between p-5 md:p-8 text-white">
           <div>
             <p className="mb-3 inline-block rounded-full bg-white/20 px-3 py-1 text-sm font-medium backdrop-blur-md">
               Featured Collection
             </p>
 
-            <h3 className="text-3xl font-bold">
+            <h3 className="text-2xl md:text-3xl font-bold">
               {item.title}
             </h3>
 

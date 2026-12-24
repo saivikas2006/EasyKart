@@ -1,5 +1,3 @@
-import React from "react";
-
 const OrderDetailsModal = ({ order, isOpen, onClose }) => {
   if (!isOpen || !order) return null;
 
@@ -73,11 +71,11 @@ const OrderDetailsModal = ({ order, isOpen, onClose }) => {
             Shipping Address
           </h3>
 
-          <p>{order.shippingAddress?.name}</p>
-          <p>{order.shippingAddress?.phone}</p>
+          <p>{order.shippingAddress?.fullName}</p>
+          <p>{order.shippingAddress?.mobile}</p>
 
           <p>
-            {order.shippingAddress?.address}
+            {[order.shippingAddress?.addressLine1, order.shippingAddress?.addressLine2].filter(Boolean).join(", ")}
           </p>
 
           <p>
@@ -107,7 +105,7 @@ const OrderDetailsModal = ({ order, isOpen, onClose }) => {
             >
 
               <img
-                src={item.product.images[0]}
+                src={item.product?.images?.[0]}
                 alt=""
                 className="w-20 h-20 rounded object-cover"
               />
@@ -115,7 +113,7 @@ const OrderDetailsModal = ({ order, isOpen, onClose }) => {
               <div>
 
                 <h4 className="font-semibold">
-                  {item.product.name}
+                  {item.product?.name || "Product no longer available"}
                 </h4>
 
                 <p>

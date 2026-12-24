@@ -16,10 +16,4 @@ const products = [
   ...accessories,
 ];
 
-export const getProductBySlug = (slug) =>
-  products.find((product) => product.slug === slug);
-
-export const getProductsByCategory = (category) =>
-  products.filter((product) => product.category === category);
-
 export default products;

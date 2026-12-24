@@ -6,7 +6,7 @@ const ProductSpecifications = ({ specifications = {} }) => {
   if (!specs.length) return null;
 
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-lg">
+    <section className="rounded-3xl border border-slate-200 bg-white p-4 sm:p-6 shadow-lg">
       <h2 className="mb-6 text-2xl font-bold text-slate-900">
         Specifications
       </h2>

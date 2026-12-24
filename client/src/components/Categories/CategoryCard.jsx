@@ -18,7 +18,7 @@ const CategoryCard = ({ category }) => {
           className={`absolute inset-0 bg-gradient-to-br ${category.color} opacity-0 group-hover:opacity-10 transition duration-300`}
         />
 
-        <div className="relative flex flex-col items-center p-8">
+        <div className="relative flex flex-col items-center px-2 py-4 lg:p-6">
 
           {/* Floating Image */}
           <motion.img
@@ -32,14 +32,14 @@ const CategoryCard = ({ category }) => {
             }}
             src={category.image}
             alt={category.name}
-            className="w-40 h-40 object-contain transition-transform duration-500 group-hover:scale-110"
+            className="h-[clamp(78px,24vw,112px)] lg:h-36 w-full object-contain transition-transform duration-500 group-hover:scale-110"
           />
 
-          <h3 className="mt-6 text-2xl font-bold text-gray-800">
+          <h3 className="mt-2 text-sm md:text-base lg:mt-5 lg:text-xl font-bold text-gray-800">
             {category.name}
           </h3>
 
-          <div className="mt-4 flex items-center gap-2 text-blue-600 font-semibold group-hover:gap-3 transition-all">
+          <div className="mt-3 hidden md:flex items-center gap-2 text-blue-600 font-semibold group-hover:gap-3 transition-all">
             Explore
             <ArrowRight
               size={18}

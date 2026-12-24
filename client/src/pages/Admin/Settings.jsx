@@ -19,17 +19,12 @@ const Settings = () => {
   });
 
   useEffect(() => {
-    loadSettings();
+    let active = true;
+    getSettings().then((data) => {
+      if (active) setForm(data);
+    }).catch(console.error);
+    return () => { active = false; };
   }, []);
-
-  const loadSettings = async () => {
-    try {
-      const data = await getSettings();
-      setForm(data);
-    } catch (err) {
-      console.error(err);
-    }
-  };
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;

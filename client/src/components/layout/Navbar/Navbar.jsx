@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { searchProducts } from "../../../utils/products";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import {
@@ -10,7 +11,7 @@ import {
 } from "react-icons/fi";
 
 import Logo from "../../common/Logo/Logo";
-import products from "../../../data/products";
+import { useProducts } from "../../../context/ProductContext";
 import SearchSuggestions from "../../Search/SearchSuggestions";
 
 import { useCart } from "../../../context/CartContext";
@@ -18,6 +19,7 @@ import { useWishlist } from "../../../context/WishlistContext";
 import { useAuth } from "../../../context/AuthContext";
 
 function Navbar() {
+  const { products } = useProducts();
   const navigate = useNavigate();
 
   const { user } = useAuth();
@@ -26,48 +28,32 @@ function Navbar() {
 
   const [query, setQuery] = useState("");
 
-  const filteredProducts = useMemo(() => {
-    if (!query.trim()) return [];
-
-    const search = query.toLowerCase();
-
-    return products.filter((product) => {
-      return (
-        product.name.toLowerCase().includes(search) ||
-        product.brand.toLowerCase().includes(search) ||
-        product.category.toLowerCase().includes(search)
-      );
-    });
-  }, [query]);
+  const filteredProducts = searchProducts(products, query);
 
   return (
     <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-md">
-      <div className="mx-auto grid h-20 max-w-screen-2xl grid-cols-[260px_1fr_300px] items-center px-8">
+      <div className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-3 pb-3 md:h-20 md:grid-cols-[auto_minmax(0,1fr)_auto] md:px-6 md:pb-0 lg:gap-x-6">
 
         {/* Logo */}
-        <Link
-          to="/"
-          className="flex items-center transition-transform duration-200 hover:scale-105"
-        >
-          <Logo />
-        </Link>
+        <Logo />
 
         {/* Search */}
-        <div className="flex justify-center pl-10">
+        <div className="col-span-2 row-start-2 flex min-w-0 justify-center md:col-span-1 md:row-start-auto">
           <div className="relative w-full max-w-[600px]">
 
-            <div className="flex h-12 items-center rounded-full bg-gray-100 px-5">
+            <div className="flex h-10 md:h-12 items-center rounded-full bg-gray-100 px-4">
               <FiSearch className="mr-3 text-xl text-gray-500" />
 
               <input
                 type="text"
                 value={query}
-                placeholder="Search for products, brands and more..."
-                className="w-full bg-transparent text-gray-700 outline-none placeholder:text-gray-500"
+                aria-label="Search products" placeholder="Search products and brands"
+                className="min-w-0 w-full bg-transparent text-gray-700 outline-none placeholder:text-gray-500"
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && query.trim()) {
-                    navigate(`/search?q=${query}`);
+                    navigate(`/search?q=${encodeURIComponent(query.trim())}`);
+                    setQuery("");
                   }
                 }}
               />
@@ -81,12 +67,12 @@ function Navbar() {
         </div>
 
         {/* Right Icons */}
-        <div className="flex items-center justify-end gap-7">
+        <div className="flex items-center justify-end gap-0 md:gap-5 lg:gap-7">
 
           {/* Wishlist */}
-          <Link to="/wishlist">
+          <Link className="p-2 md:p-0" to="/wishlist" aria-label="Wishlist">
             <div className="relative transition hover:scale-110">
-              <FiHeart className="text-[30px] hover:text-red-500" />
+              <FiHeart className="text-2xl md:text-[28px] hover:text-red-500" />
 
               {wishlistCount > 0 && (
                 <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-lg">
@@ -98,20 +84,20 @@ function Navbar() {
 
           {/* Shop */}
           <Link
-            to="/shop"
-            className="flex items-center gap-2 rounded-xl px-3 py-2 transition-all duration-200 hover:bg-orange-50 hover:text-orange-500"
+            to="/shop" aria-label="Shop"
+            className="flex items-center gap-2 rounded-xl px-2 md:px-3 py-2 transition-all duration-200 hover:bg-orange-50 hover:text-orange-500"
           >
-            <FiShoppingBag className="text-[28px]" />
+            <FiShoppingBag className="text-2xl md:text-[28px]" />
 
-            <span className="hidden text-sm font-semibold lg:block">
+            <span className="hidden max-w-32 truncate text-sm font-semibold lg:block">
               Shop
             </span>
           </Link>
 
           {/* Cart */}
-          <Link to="/cart">
+          <Link className="p-2 md:p-0" to="/cart" aria-label="Cart">
             <div className="relative transition hover:scale-110">
-              <FiShoppingCart className="text-[30px] hover:text-blue-600" />
+              <FiShoppingCart className="text-2xl md:text-[28px] hover:text-blue-600" />
 
               {itemCount > 0 && (
                 <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white shadow-lg">
@@ -123,13 +109,13 @@ function Navbar() {
 
           {/* Account */}
           <Link
-            to={user ? "/account" : "/login"}
-            className="flex items-center gap-2 transition hover:text-orange-500"
+            to={user ? "/account" : "/login"} aria-label={user ? "Account" : "Log in"}
+            className="flex items-center gap-2 p-2 md:p-0 transition hover:text-orange-500"
           >
-            <FiUser className="text-[30px]" />
+            <FiUser className="text-2xl md:text-[28px]" />
 
             {user && (
-              <span className="hidden text-sm font-semibold lg:block">
+              <span className="hidden max-w-32 truncate text-sm font-semibold lg:block">
                 {user.guest ? "Guest" : user.name}
               </span>
             )}

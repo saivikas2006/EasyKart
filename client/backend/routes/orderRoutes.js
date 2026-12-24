@@ -1,7 +1,9 @@
+import { checkout } from "../controllers/checkoutController.js";
+import { adminOnly, ownAccount } from "../middleware/access.js";
+import protect from "../middleware/authMiddleware.js";
 import express from "express";
 
 import {
-  placeOrder,
   getUserOrders,
   getOrderById,
   getAllOrders,
@@ -9,28 +11,17 @@ import {
   deleteOrder,
 } from "../controllers/orderController.js";
 const router = express.Router();
-
-// Test Route
 router.get("/", (req, res) => {
   res.json({
     success: true,
     message: "Orders API Working ✅",
   });
 });
-
-
-
-router.post("/", placeOrder);
-
-router.get("/admin/all", getAllOrders);
-
-router.put("/admin/:id", updateOrderStatus);
-
-router.delete("/admin/:id", deleteOrder);
-
-router.get("/user/:userId", getUserOrders);
-
-router.get("/:id", getOrderById);
-
+router.post("/", protect, checkout);
+router.get("/admin/all", adminOnly, getAllOrders);
+router.put("/admin/:id", adminOnly, updateOrderStatus);
+router.delete("/admin/:id", adminOnly, deleteOrder);
+router.get("/user/:userId", protect, ownAccount, getUserOrders);
+router.get("/:id", protect, getOrderById);
 
 export default router;

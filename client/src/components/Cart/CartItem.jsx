@@ -1,3 +1,4 @@
+import { useWishlist } from "../../context/WishlistContext";
 import {
   Minus,
   Plus,
@@ -16,16 +17,17 @@ const CartItem = ({ item }) => {
     removeFromCart,
   } = useCart();
 
+  const { toggleWishlist, isWishlisted } = useWishlist();
   const product = item.product;
 
   return (
-    <div className="rounded-3xl bg-white p-6 shadow-sm transition-all duration-300 hover:shadow-lg">
+    <div className="rounded-3xl bg-white p-4 sm:p-6 shadow-sm transition-all duration-300 hover:shadow-lg">
       <div className="flex flex-col gap-6 md:flex-row">
         {/* Product Image */}
         <div className="flex justify-center md:w-44">
           <img
             src={product?.images?.[0]}
-            alt={product?.name}
+            alt={product?.name || "Unavailable product — please remove"}
             className="h-40 w-40 rounded-2xl bg-slate-50 p-3 object-contain"
           />
         </div>
@@ -38,7 +40,7 @@ const CartItem = ({ item }) => {
             </p>
 
             <h2 className="mt-1 text-xl font-bold text-slate-800">
-              {product?.name}
+              {product?.name || "Unavailable product — please remove"}
             </h2>
 
             <div className="mt-2 flex items-center gap-1">
@@ -61,9 +63,9 @@ const CartItem = ({ item }) => {
                 ₹{Number(product?.price || 0).toLocaleString()}
               </span>
 
-              {product?.oldPrice && (
+              {product?.originalPrice && (
                 <span className="text-lg text-slate-400 line-through">
-                  ₹{Number(product.oldPrice).toLocaleString()}
+                  ₹{Number(product.originalPrice).toLocaleString()}
                 </span>
               )}
             </div>
@@ -73,7 +75,7 @@ const CartItem = ({ item }) => {
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <div className="flex items-center rounded-xl border border-slate-200">
               <button
-                onClick={() => decreaseQuantity(item._id)}
+                aria-label="Decrease quantity" onClick={() => decreaseQuantity(item._id)}
                 className="p-3 transition hover:bg-slate-100"
               >
                 <Minus size={18} />
@@ -84,7 +86,7 @@ const CartItem = ({ item }) => {
               </span>
 
               <button
-                onClick={() => increaseQuantity(item._id)}
+                aria-label="Increase quantity" onClick={() => increaseQuantity(item._id)}
                 className="p-3 transition hover:bg-slate-100"
               >
                 <Plus size={18} />
@@ -92,8 +94,8 @@ const CartItem = ({ item }) => {
             </div>
 
             {/* Wishlist */}
-            <button className="flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 transition hover:bg-slate-100">
-              <Heart size={18} />
+            <button onClick={() => toggleWishlist(product)} className="flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-3 transition hover:bg-slate-100">
+              <Heart size={18} fill={isWishlisted(product?._id) ? "currentColor" : "none"} />
               Wishlist
             </button>
 

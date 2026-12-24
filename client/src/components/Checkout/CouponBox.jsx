@@ -3,71 +3,24 @@ import { TicketPercent, CheckCircle2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useCart } from "../../context/CartContext";
 
-const coupons = {
-  EASY100: 100,
-  SAVE10: 10,
-  WELCOME200: 200,
-
-  // Developer testing coupon
-  FREE100: "FULL",
-};
+import { calculateTotals } from "../../../backend/utils/pricing";
 
 const CouponBox = () => {
-  const { subtotal, shipping, gst, setCoupon, coupon: appliedCoupon } =
-    useCart();
-
-  const [couponCode, setCouponCode] = useState("");
+  const { subtotal, setCouponCode, coupon: appliedCoupon } = useCart();
+  const [input, setInput] = useState("");
 
   const applyCoupon = () => {
-    const code = couponCode.trim().toUpperCase();
-
-    if (!code) {
-      toast.error("Please enter a coupon code");
-      return;
+    const code = input.trim().toUpperCase();
+    if (!code) return toast.error("Please enter a coupon code");
+    if (!calculateTotals(subtotal, code).discount) {
+      return toast.error("Invalid coupon or order below the minimum");
     }
-
-    if (!coupons[code]) {
-      toast.error("Invalid coupon code");
-      return;
-    }
-
-    // 100% Discount
-    if (coupons[code] === "FULL") {
-      const fullDiscount = subtotal + shipping + gst;
-
-      setCoupon({
-        code,
-        amount: fullDiscount,
-      });
-
-      toast.success("🎉 100% Discount Applied!");
-      return;
-    }
-
-    // Percentage Discount
-    if (code === "SAVE10") {
-      const amount = Math.round(subtotal * 0.1);
-
-      setCoupon({
-        code,
-        amount,
-      });
-
-      toast.success("10% Discount Applied");
-      return;
-    }
-
-    // Flat Discount
-    setCoupon({
-      code,
-      amount: coupons[code],
-    });
-
-    toast.success(`${code} Applied Successfully`);
+    setCouponCode(code);
+    toast.success(`${code} applied`);
   };
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-lg">
+    <div className="rounded-3xl border border-slate-200 bg-white p-4 sm:p-6 shadow-lg">
       {/* Heading */}
       <div className="mb-6 flex items-center gap-3">
         <div className="rounded-2xl bg-blue-100 p-3">
@@ -88,10 +41,10 @@ const CouponBox = () => {
       {/* Input */}
       <div className="flex flex-col gap-4 sm:flex-row">
         <input
-          value={couponCode}
-          onChange={(e) => setCouponCode(e.target.value)}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
           placeholder="Enter coupon code"
-          className="flex-1 rounded-2xl border border-slate-300 px-5 py-4 outline-none transition focus:border-blue-600"
+          className="min-w-0 flex-1 rounded-2xl border border-slate-300 px-5 py-4 outline-none transition focus:border-blue-600"
         />
 
         <button
@@ -106,6 +59,9 @@ const CouponBox = () => {
       {appliedCoupon && (
         <div className="mt-6 flex items-center gap-3 rounded-2xl border border-green-200 bg-green-50 p-4">
           <CheckCircle2 className="text-green-600" />
+          <button type="button" onClick={() => setCouponCode("")} className="text-blue-700 underline">
+            Remove
+          </button>
 
           <div>
             <p className="font-semibold text-green-700">
@@ -129,7 +85,7 @@ const CouponBox = () => {
           <div className="rounded-xl border border-dashed border-blue-300 bg-white p-4">
             <p className="font-bold text-blue-700">EASY100</p>
             <p className="text-sm text-slate-500">
-              Flat ₹100 off on orders above ₹999
+              Flat ₹100 off on orders of ₹999 or more
             </p>
           </div>
 
@@ -147,12 +103,6 @@ const CouponBox = () => {
             </p>
           </div>
 
-          <div className="rounded-xl border border-dashed border-purple-300 bg-white p-4">
-            <p className="font-bold text-purple-700">FREE100</p>
-            <p className="text-sm text-slate-500">
-              🎁 Developer Testing Coupon (100% Discount)
-            </p>
-          </div>
         </div>
       </div>
     </div>

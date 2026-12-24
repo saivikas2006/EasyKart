@@ -1,3 +1,4 @@
+import { useLocation } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -12,6 +13,7 @@ import { useProducts } from "../../context/ProductContext";
 
 function FlashSale() {
   const swiperRef = useRef(null);
+  const { hash } = useLocation();
 
   // Products from ProductContext
   const { products, loading } = useProducts();
@@ -48,10 +50,16 @@ function FlashSale() {
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    if (!loading && hash === "#flash-sale") {
+      document.getElementById("flash-sale")?.scrollIntoView();
+    }
+  }, [loading, hash]);
+
   // Loading State
   if (loading) {
     return (
-      <section className="py-20">
+      <section className="py-9 lg:py-16">
         <div className="flex justify-center items-center h-60">
           <p className="text-xl font-semibold text-slate-600">
             Loading Flash Sale...
@@ -67,11 +75,11 @@ function FlashSale() {
     .slice(0, 8);
 
   return (
-    <section className="py-20 bg-gradient-to-b from-white via-slate-50 to-blue-50">
-      <div className="max-w-7xl mx-auto px-6">
+    <section id="flash-sale" className="scroll-mt-24 py-9 lg:py-16 bg-gradient-to-b from-white via-slate-50 to-blue-50">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6">
 
         {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-12">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-5 md:mb-10">
 
           <div>
             <div className="flex items-center gap-4">
@@ -81,7 +89,7 @@ function FlashSale() {
               </div>
 
               <div>
-                <h2 className="text-5xl font-extrabold text-slate-900">
+                <h2 className="text-3xl lg:text-5xl font-extrabold text-slate-900">
                   Flash Sale
                 </h2>
 
@@ -101,15 +109,15 @@ function FlashSale() {
 
               <div className="flex gap-2">
 
-                <div className="rounded-xl bg-red-500 px-4 py-3 text-lg font-bold text-white shadow">
+                <div className="rounded-xl bg-red-500 px-3 py-2 text-sm md:text-lg font-bold text-white shadow">
                   {String(time.hours).padStart(2, "0")}
                 </div>
 
-                <div className="rounded-xl bg-red-500 px-4 py-3 text-lg font-bold text-white shadow">
+                <div className="rounded-xl bg-red-500 px-3 py-2 text-sm md:text-lg font-bold text-white shadow">
                   {String(time.minutes).padStart(2, "0")}
                 </div>
 
-                <div className="rounded-xl bg-red-500 px-4 py-3 text-lg font-bold text-white shadow">
+                <div className="rounded-xl bg-red-500 px-3 py-2 text-sm md:text-lg font-bold text-white shadow">
                   {String(time.seconds).padStart(2, "0")}
                 </div>
 
@@ -120,7 +128,7 @@ function FlashSale() {
           </div>
 
           {/* Navigation */}
-          <div className="mt-10 flex items-center gap-3 lg:mt-0">
+          <div className="mt-4 flex items-center gap-3 lg:mt-0">
 
             <button
               onClick={() => swiperRef.current?.slidePrev()}
@@ -138,7 +146,7 @@ function FlashSale() {
 
             <Link
               to="/shop"
-              className="ml-3 rounded-full border border-blue-600 px-6 py-3 font-semibold text-blue-600 transition-all duration-300 hover:bg-blue-600 hover:text-white"
+              className="rounded-full border border-blue-600 px-4 py-3 font-semibold text-blue-600 transition-all duration-300 hover:bg-blue-600 hover:text-white"
             >
               View All
             </Link>

@@ -1,10 +1,5 @@
 import { motion } from "framer-motion";
-import {
-  Truck,
-  CalendarDays,
-  RefreshCw,
-  ShieldCheck,
-} from "lucide-react";
+import { Truck, CalendarDays, RefreshCw, ShieldCheck } from "lucide-react";
 
 const ProductDelivery = ({ delivery = {} }) => {
   if (!Object.keys(delivery).length) return null;
@@ -35,10 +30,8 @@ const ProductDelivery = ({ delivery = {} }) => {
   if (!items.length) return null;
 
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-lg">
-      <h2 className="mb-6 text-2xl font-bold text-slate-900">
-        Delivery Information
-      </h2>
+    <section className="rounded-3xl border border-slate-200 bg-white p-4 sm:p-6 shadow-lg">
+      <h2 className="mb-6 text-2xl font-bold text-slate-900">Delivery Information</h2>
 
       <div className="grid gap-4 md:grid-cols-2">
         {items.map((item, index) => (
@@ -51,32 +44,14 @@ const ProductDelivery = ({ delivery = {} }) => {
               delay: index * 0.05,
             }}
             viewport={{ once: true }}
-            className="
-              flex
-              items-start
-              gap-4
-              rounded-2xl
-              border
-              border-slate-100
-              bg-slate-50
-              p-4
-              transition
-              hover:border-blue-200
-              hover:bg-blue-50
-            "
+            className="flex items-start gap-4 rounded-2xl border border-slate-100 bg-slate-50 p-4 transition hover:border-blue-200 hover:bg-blue-50"
           >
-            <div className="mt-1 shrink-0">
-              {item.icon}
-            </div>
+            <div className="mt-1 shrink-0">{item.icon}</div>
 
             <div>
-              <p className="font-semibold text-slate-900">
-                {item.label}
-              </p>
+              <p className="font-semibold text-slate-900">{item.label}</p>
 
-              <p className="mt-1 text-slate-600">
-                {item.value}
-              </p>
+              <p className="mt-1 text-slate-600">{item.value}</p>
             </div>
           </motion.div>
         ))}

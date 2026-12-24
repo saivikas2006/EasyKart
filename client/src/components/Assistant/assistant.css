@@ -1,0 +1,429 @@
+.easy-launch,
+.easy-head {
+  background: linear-gradient(115deg, #242663, #4042bc 72%, #5652db);
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.easy-launch {
+  padding: 13px 18px;
+  border-radius: 32px;
+  font-size: 15px;
+  font-weight: 650;
+  box-shadow: 0 6px 24px #1b21573d;
+  border: 1px solid #ffffff65;
+  cursor: pointer;
+}
+.easy-launch svg {
+  color: #80ffe1;
+}
+.easy-launch:hover {
+  filter: brightness(1.15);
+}
+.easy {
+  display: flex;
+  flex-direction: column;
+  background: #f5f7fd;
+  color: #192343;
+  width: min(375px, 100vw - 32px);
+  height: min(580px, 100dvh - 36px);
+  border-radius: 24px;
+  box-shadow:
+    0 16px 70px #16215b40,
+    0 2px 8px #19205e17;
+  overflow: hidden;
+  font-size: 14px;
+  border: 1px solid #e3e8fa;
+}
+.easy button {
+  cursor: pointer;
+}
+.easy button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.easy-head {
+  padding: 16px 12px 16px 18px;
+  gap: 7px;
+}
+.easy-head button,
+.easy-avatar,
+.easy-composer button {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+.easy-head button:hover {
+  background: #ffffff21;
+}
+.easy-avatar {
+  width: 42px;
+  height: 42px;
+  background: #ffffff20;
+  color: #91ffe4;
+  margin-right: 4px;
+}
+.easy-log {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px 16px;
+}
+.easy-question,
+.easy-answer,
+.easy-review {
+  padding: 12px 14px;
+  line-height: 1.5;
+  max-width: 92%;
+  overflow-wrap: anywhere;
+}
+.easy-answer {
+  background: white;
+  border-radius: 6px 18px 18px;
+  align-self: start;
+  box-shadow: 0 2px 8px #17245d0b;
+}
+.easy-question {
+  align-self: end;
+  background: #4247c6;
+  color: white;
+  border-radius: 18px 18px 6px 18px;
+}
+.easy-product {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  border-top: 1px solid #e9edf9;
+  width: 100%;
+  padding: 8px 0;
+  margin-top: 6px;
+}
+.easy-product img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+.easy-product:hover {
+  color: #4042bc;
+}
+.easy-review {
+  background: #eefcf7;
+  border: 1px solid #93dcc2;
+  color: #0a5644;
+  border-radius: 16px;
+  display: grid;
+  gap: 5px;
+}
+.easy-footer {
+  padding: 13px 14px;
+  display: grid;
+  gap: 10px;
+  background: white;
+  border-top: 1px solid #e6e9f7;
+}
+.easy-chip {
+  border: 1px solid #d3daf8;
+  background: #f6f7ff;
+  color: #3839a1;
+  border-radius: 20px;
+  padding: 7px 11px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.easy-chip:hover {
+  background: #e2e6ff;
+}
+.easy-composer {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #f6f8fc;
+  border: 1px solid #dfe4f3;
+  border-radius: 28px;
+  padding: 6px;
+}
+.easy-composer:focus-within {
+  border-color: #7279e1;
+}
+.easy-composer input {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+  font-size: 16px;
+}
+.easy-composer button {
+  color: #3439ab;
+}
+.easy-composer .mic-on {
+  background: #be2844;
+  color: white;
+}
+.easy-composer .easy-send {
+  background: #4247c6;
+  color: white;
+}
+@media (max-width: 650px) {
+  .easy {
+    height: min(480px, 74dvh);
+    border-radius: 20px;
+  }
+  .easy-head {
+    padding: 10px 12px;
+  }
+  .easy-footer {
+    padding: 10px;
+    gap: 7px;
+  }
+  .easy-log {
+    padding: 12px;
+  }
+  .easy-launch {
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+}
+@media (min-width: 1100px) {
+  .easy ~ .search-page {
+    margin-right: 400px;
+    padding-inline: 28px;
+  }
+  .easy ~ .search-page .search-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(265px, 100%), 1fr));
+  }
+  .easy ~ .search-page .search-grid > a {
+    max-width: 365px;
+  }
+  .easy ~ .checkout-page {
+    padding-left: 400px;
+  }
+  .easy ~ .checkout-page .checkout-grid {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 18px;
+  }
+  .easy ~ .checkout-page .checkout-grid > div:first-child {
+    grid-column: span 1;
+  }
+}
+@media (min-width: 1100px) and (max-width: 1219px) {
+  .easy ~ .checkout-page .checkout-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.easy-launcher {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  background: #fff;
+  border-radius: 40px;
+  box-shadow: 0 5px 28px #17245d2b;
+  max-width: calc(100vw - 32px);
+}
+.easy-launcher .easy-launch {
+  box-shadow: none;
+  white-space: nowrap;
+}
+.easy-wake,
+.easy-wake button {
+  display: flex;
+  align-items: center;
+}
+.easy-wake button {
+  gap: 6px;
+  background: white;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 9px;
+  cursor: pointer;
+  color: #363ca1;
+  border-radius: 28px;
+}
+.easy-wake button:hover {
+  background: #edf0ff;
+}
+.easy-wake button[aria-label] {
+  color: #086550;
+}
+.easy-wake button.easy-off {
+  color: #8e2139;
+  font-size: 12px;
+  background: #fff1f3;
+  min-width: 38px;
+  justify-content: center;
+}
+.easy-wake button.easy-off:hover {
+  background: #ffe1e6;
+}
+.easy-permission {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  right: 0;
+  width: min(310px, 100vw - 32px);
+  background: white;
+  box-shadow: 0 6px 30px #17245d30;
+  padding: 18px;
+  border-radius: 20px;
+  font-size: 14px;
+  color: #18204f;
+}
+.easy-permission p {
+  font-size: 13px;
+  color: #475569;
+  margin-block: 8px 14px;
+}
+.easy-heard {
+  padding: 12px 16px;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.easy-permission button {
+  cursor: pointer;
+}
+.easy-permission button:first-child {
+  background: #4247c6;
+  color: white;
+}
+@media (max-width: 390px) {
+  .easy-wake button {
+    font-size: 12px;
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .easy-launcher {
+    gap: 0;
+  }
+  .easy-launcher .easy-launch {
+    padding: 10px;
+    font-size: 13px;
+    gap: 5px;
+  }
+}
+
+.easy .easy-expand,
+.easy-summary {
+  display: none;
+}
+.easy-head,
+.easy-footer {
+  flex: none;
+}
+.easy-log {
+  min-height: 0;
+}
+.easy-composer {
+  min-width: 0;
+}
+.easy-launcher:has(~ .buy-bar) {
+  bottom: 88px;
+}
+.easy ~ .buy-bar {
+  display: none;
+}
+@media (max-width: 1099px) {
+  .easy .easy-expand {
+    display: grid;
+  }
+  .easy-folded {
+    height: auto;
+    max-height: calc(100dvh - 16px);
+  }
+  .easy-folded :is(.easy-log, .easy-actions, .easy-hint, .easy-footer label) {
+    display: none;
+  }
+  .easy-folded .easy-head {
+    padding-block: 7px;
+  }
+  .easy-folded .easy-avatar {
+    width: 34px;
+    height: 34px;
+  }
+  .easy-folded .easy-summary {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-align: left;
+    line-height: 1.4;
+    font-size: 13px;
+    margin: 8px 12px;
+  }
+  .easy-folded .easy-footer {
+    padding: 7px;
+  }
+  .easy ~ .search-page {
+    padding-bottom: 220px;
+  }
+}
+@media (max-width: 650px) {
+  .easy {
+    width: calc(100vw - 16px);
+    bottom: max(8px, env(safe-area-inset-bottom));
+    right: 8px;
+    left: 8px;
+    max-height: calc(100dvh - 16px);
+  }
+  .easy-head {
+    gap: 4px;
+    padding-inline: 10px;
+  }
+  .easy-footer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .easy-actions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .easy-actions button {
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-height: 36px;
+  }
+  .easy-launcher {
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-height: 470px) {
+  .easy {
+    height: calc(100dvh - 16px);
+    bottom: 8px;
+  }
+  .easy-head,
+  .easy-footer {
+    padding: 5px 8px;
+  }
+  .easy-footer .easy-actions,
+  .easy-hint {
+    display: none;
+  }
+  .easy-folded {
+    height: auto;
+  }
+}
+@media (min-width: 1100px) {
+  .easy ~ .product-page {
+    margin-right: 400px;
+  }
+  .easy ~ .search-page .search-grid:has(article) {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+  .easy ~ .search-page article {
+    max-width: 345px;
+  }
+}
+@media (min-width: 1100px) and (max-width: 1379px) {
+  .easy ~ .product-page .product-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .easy ~ .product-page .product-top > div {
+    grid-column: auto;
+  }
+}

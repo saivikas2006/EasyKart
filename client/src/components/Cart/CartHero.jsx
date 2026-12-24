@@ -6,9 +6,9 @@ const CartHero = () => {
   const { itemCount } = useCart();
 
   return (
-    <section className="overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 p-8 text-white shadow-lg">
+    <section className="overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 p-4 md:p-7 text-white shadow-lg">
 
-      <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
 
         {/* Left Content */}
         <div>
@@ -33,7 +33,7 @@ const CartHero = () => {
 
           <div className="flex items-center gap-4">
 
-            <div className="rounded-2xl bg-white/15 p-4 backdrop-blur-md">
+            <div className="rounded-2xl bg-white/15 p-2 md:p-4 backdrop-blur-md">
 
               <ShoppingCart size={34} />
 
@@ -41,7 +41,7 @@ const CartHero = () => {
 
             <div>
 
-              <h1 className="text-4xl font-extrabold">
+              <h1 className="text-2xl md:text-4xl font-extrabold">
                 Shopping Cart
               </h1>
 
@@ -57,7 +57,7 @@ const CartHero = () => {
 
         {/* Right Card */}
 
-        <div className="rounded-3xl border border-white/20 bg-white/10 p-6 backdrop-blur-xl">
+        <div className="rounded-3xl border border-white/20 bg-white/10 p-4 sm:p-6 backdrop-blur-xl">
 
           <div className="flex items-center gap-3">
 

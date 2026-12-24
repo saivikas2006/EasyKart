@@ -135,8 +135,8 @@ const HeroProducts = () => {
           key={i}
           className="absolute h-2 w-2 rounded-full bg-blue-300"
           style={{
-            left: `${10 + Math.random() * 80}%`,
-            top: `${10 + Math.random() * 75}%`,
+            left: `${10 + (i * 37) % 80}%`,
+            top: `${10 + (i * 23) % 75}%`,
           }}
           animate={{
             y: [0, -25, 0],
@@ -144,7 +144,7 @@ const HeroProducts = () => {
             scale: [1, 1.4, 1],
           }}
           transition={{
-            duration: 3 + Math.random() * 2,
+            duration: 3 + (i % 5) * 0.4,
             repeat: Infinity,
           }}
         />

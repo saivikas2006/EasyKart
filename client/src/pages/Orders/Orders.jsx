@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useAuth } from "../../context/AuthContext";
+import { useList } from "../../hooks/useList";
 import { Link } from "react-router-dom";
 import {
   Package,
@@ -14,30 +15,8 @@ import Footer from "../../components/Footer/Footer";
 import { getUserOrders } from "../../api/orderApi";
 
 const Orders = () => {
-  const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetchOrders();
-  }, []);
-
-const fetchOrders = async () => {
-  try {
-    const user = JSON.parse(localStorage.getItem("easykart-user"));
-
-    if (!user) {
-      setOrders([]);
-      return;
-    }
-
-    const data = await getUserOrders(user._id || user.id);
-    setOrders(data);
-  } catch (error) {
-    console.error(error);
-  } finally {
-    setLoading(false);
-  }
-};
+  const { user } = useAuth();
+  const { items: orders, loading } = useList(getUserOrders, user.id);
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -45,6 +24,7 @@ const fetchOrders = async () => {
         return "bg-yellow-100 text-yellow-700";
 
       case "Processing":
+      case "Confirmed":
         return "bg-blue-100 text-blue-700";
 
       case "Shipped":
@@ -180,7 +160,7 @@ const fetchOrders = async () => {
                     {order.items?.map((item) => (
 
                       <div
-                        key={item.product?._id}
+                        key={item._id}
                         className="flex items-center gap-5"
                       >
 

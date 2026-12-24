@@ -68,10 +68,10 @@ const OrderDetails = () => {
     🖨️ Print Invoice
   </button>
 
-  <button
+  <button onClick={() => window.print()}
     className="rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-700 px-6 py-3 font-semibold text-white transition hover:opacity-90"
   >
-    📄 Download Invoice
+    📄 Save as PDF via Print
   </button>
 
 </div>

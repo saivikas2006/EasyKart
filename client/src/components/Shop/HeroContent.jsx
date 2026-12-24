@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles, Star, Truck, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -17,7 +18,7 @@ const HeroContent = ({
         initial={{ opacity: 0, y: -15 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-5 py-2"
+        className="mb-5 hidden sm:inline-flex w-fit items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-5 py-2"
       >
         <Sparkles size={18} className="text-blue-600" />
         <span className="text-sm font-semibold text-blue-700">
@@ -30,7 +31,7 @@ const HeroContent = ({
         initial={{ opacity: 0, y: 25 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.15, duration: 0.6 }}
-        className="text-5xl font-extrabold leading-tight text-slate-900 lg:text-6xl"
+        className="text-3xl sm:text-4xl font-extrabold leading-tight text-slate-900 xl:text-6xl"
       >
         Shop Smarter.
         <br />
@@ -44,11 +45,9 @@ const HeroContent = ({
         initial={{ opacity: 0, y: 25 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.25, duration: 0.6 }}
-        className="mt-5 max-w-xl text-lg leading-8 text-slate-600"
+        className="mt-3 max-w-xl text-sm leading-relaxed md:text-base text-slate-600"
       >
-        Discover premium electronics, fashion, home essentials and lifestyle
-        products with exclusive deals, secure checkout and lightning-fast
-        delivery—all in one place.
+        Browse electronics, fashion, home essentials and more.
       </motion.p>
 
       {/* Search */}
@@ -56,7 +55,7 @@ const HeroContent = ({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.35 }}
-        className="mt-7"
+        className="mt-5"
       >
         <SearchBar
           query={query}
@@ -70,20 +69,20 @@ const HeroContent = ({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.45 }}
-        className="mt-7 flex flex-wrap gap-4"
+        className="mt-4 flex flex-wrap gap-2 text-xs sm:gap-4 sm:text-sm"
       >
-        <button className="group flex items-center gap-2 rounded-2xl bg-blue-600 px-8 py-4 font-semibold text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:bg-blue-700 hover:shadow-xl">
-          Explore Collection
+        <Link to="/featured" className="group flex items-center gap-2 rounded-2xl bg-blue-600 px-3 py-3 lg:px-5 font-semibold text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:bg-blue-700 hover:shadow-xl">
+          Collections
 
           <ArrowRight
             size={18}
             className="transition-transform duration-300 group-hover:translate-x-1"
           />
-        </button>
+        </Link>
 
-        <button className="rounded-2xl border border-slate-300 bg-white px-8 py-4 font-semibold text-slate-700 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-orange-500 hover:text-orange-600 hover:shadow-md">
-          View Flash Sale
-        </button>
+        <Link to="/#flash-sale" className="rounded-2xl border border-slate-300 bg-white px-3 py-3 lg:px-5 font-semibold text-slate-700 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-orange-500 hover:text-orange-600 hover:shadow-md">
+          Flash sale
+        </Link>
       </motion.div>
 
       {/* Trust Statistics */}
@@ -91,7 +90,7 @@ const HeroContent = ({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.55 }}
-        className="mt-8 flex flex-wrap gap-8"
+        className="mt-7 hidden xl:flex flex-wrap gap-6"
       >
         <div className="flex items-center gap-3">
           <div className="rounded-xl bg-yellow-100 p-3">
@@ -132,7 +131,7 @@ const HeroContent = ({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.7 }}
-        className="mt-8"
+        className="mt-6 hidden xl:block"
       >
         <ServiceCards />
       </motion.div>

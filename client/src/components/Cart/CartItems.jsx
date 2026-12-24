@@ -7,7 +7,7 @@ const CartItems = () => {
   return (
     <div className="space-y-6">
       {cartItems.map((item) => (
-        <CartItem key={item.id} item={item} />
+        <CartItem key={item._id} item={item} />
       ))}
     </div>
   );

@@ -16,7 +16,7 @@ const OrderProducts = ({ items }) => {
             {/* Product Image */}
             <img
               src={item.product?.images?.[0]}
-              alt={item.product?.name}
+              alt={item.product?.name || "Product no longer available"}
               className="h-28 w-28 rounded-2xl border object-cover"
             />
 
@@ -26,7 +26,7 @@ const OrderProducts = ({ items }) => {
                 to={`/product/${item.product?.slug}`}
                 className="text-xl font-semibold text-slate-900 hover:text-blue-600"
               >
-                {item.product?.name}
+                {item.product?.name || "Product no longer available"}
               </Link>
 
               <p className="mt-2 text-slate-500">
@@ -34,7 +34,7 @@ const OrderProducts = ({ items }) => {
               </p>
 
               <p className="mt-2 text-lg font-bold text-blue-600">
-                ₹{item.product?.price.toLocaleString()}
+                ₹{item.price.toLocaleString()}
               </p>
             </div>
 
@@ -47,7 +47,7 @@ const OrderProducts = ({ items }) => {
               <p className="text-2xl font-bold">
                 ₹
                 {(
-                  item.product.price * item.quantity
+                  item.price * item.quantity
                 ).toLocaleString()}
               </p>
             </div>

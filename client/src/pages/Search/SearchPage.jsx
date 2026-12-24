@@ -1,38 +1,28 @@
-import { useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
+import { searchResults } from "../../utils/products";
+import GiftResults from "../../components/Assistant/GiftResults";
+import { useLocation, useSearchParams } from "react-router-dom";
 
 import Navbar from "../../components/layout/Navbar/Navbar";
 import Footer from "../../components/Footer/Footer";
 import Breadcrumb from "../../components/common/Breadcrumb";
 import ProductCard from "../../components/common/ProductCard";
 
-import products from "../../data/products";
+import { useProducts } from "../../context/ProductContext";
 
 const SearchPage = () => {
+  const { products, loading } = useProducts();
+  const gift = useLocation().state?.gift;
   const [searchParams] = useSearchParams();
 
   const query = searchParams.get("q") || "";
 
-  const results = useMemo(() => {
-    if (!query.trim()) return [];
-
-    const search = query.toLowerCase();
-
-    return products.filter((product) => {
-      return (
-        product.name.toLowerCase().includes(search) ||
-        product.brand.toLowerCase().includes(search) ||
-        product.category.toLowerCase().includes(search)
-      );
-    });
-  }, [query]);
+  const results = searchResults(products, searchParams);
 
   return (
     <>
       <Navbar />
 
-      <section className="max-w-7xl mx-auto py-14 px-6 md:px-10 lg:px-14 min-h-screen">
-
+      <section className="search-page max-w-7xl mx-auto py-5 px-3 sm:py-9 md:px-7 lg:px-10 min-h-screen">
         <Breadcrumb
           items={[
             {
@@ -41,41 +31,45 @@ const SearchPage = () => {
           ]}
         />
 
-        <div className="mb-10">
-          <h1 className="text-4xl font-bold text-gray-900">
-            Search Results
-          </h1>
-
-          <p className="mt-2 text-gray-500">
-            {results.length} result{results.length !== 1 ? "s" : ""} found for{" "}
-            <span className="font-semibold text-blue-600">
-              "{query}"
-            </span>
-          </p>
-        </div>
-
-        {results.length === 0 ? (
-          <div className="text-center py-24">
-            <h2 className="text-3xl font-bold text-gray-700">
-              No products found
-            </h2>
-
-            <p className="mt-3 text-gray-500">
-              Try searching with another keyword.
-            </p>
-          </div>
+        {gift ? (
+          <GiftResults gift={gift} products={results} loading={loading} />
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
-            {results.map((product) => (
-              <ProductCard
-  key={product.id}
-  product={product}
-  isSearch={true}
-/>
-            ))}
-          </div>
-        )}
+          <>
+            <div className="mb-5 md:mb-7">
+              <h1 className="text-2xl md:text-4xl font-bold text-gray-900">
+                {searchParams.has("items") ? query : "Search Results"}
+              </h1>
 
+              <p className="mt-2 text-sm text-gray-500">
+                {results.length} result{results.length !== 1 ? "s" : ""} found{" "}
+                {!searchParams.has("items") && (
+                  <span className="font-semibold text-blue-600">for “{query}”</span>
+                )}
+              </p>
+            </div>
+
+            {loading ? (
+              <p>Searching…</p>
+            ) : results.length === 0 ? (
+              <div className="text-center py-24">
+                <h2 className="text-3xl font-bold text-gray-700">No products found</h2>
+
+                <p className="mt-3 text-gray-500">Try searching with another keyword.</p>
+              </div>
+            ) : (
+              <div className="search-grid grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
+                {results.map((product, index) => (
+                  <ProductCard
+                    key={product._id}
+                    product={product}
+                    number={searchParams.has("items") ? index + 1 : null}
+                    isSearch
+                  />
+                ))}
+              </div>
+            )}
+          </>
+        )}
       </section>
 
       <Footer />

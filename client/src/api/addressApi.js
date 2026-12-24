@@ -1,25 +1,11 @@
-import axios from "axios";
-
-const API = axios.create({
-  baseURL: "https://easykart-slu7.onrender.com/api/address",
-});
-
-API.interceptors.request.use((config) => {
-  const token = localStorage.getItem("easykart-token");
-
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-
-  return config;
-});
+import API from "./axios";
 
 export const addAddress = async (address) => {
-  const { data } = await API.post("/", address);
-  return data;
+  const { data } = await API.post("/address", address);
+  return data.address;
 };
 
 export const getAddresses = async () => {
-  const { data } = await API.get("/");
+  const { data } = await API.get("/address");
   return data.addresses;
 };

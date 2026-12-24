@@ -1,203 +1,86 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { Routes, Route } from "react-router-dom";
 
-// Public Pages
-import Home from "../pages/Home/Home";
-import Shop from "../pages/Shop/Shop";
-import CategoryPage from "../pages/Category/CategoryPage";
-import FeaturedPage from "../pages/Featured/FeaturedPage";
-import ProductPage from "../pages/Product/ProductPage";
-import SearchPage from "../pages/Search/SearchPage";
-import Cart from "../pages/Cart/Cart";
-import Wishlist from "../pages/Wishlist/Wishlist";
-
-// Auth Pages
-import Login from "../pages/Auth/Login";
-import Signup from "../pages/Auth/Signup";
-import ForgotPassword from "../pages/Auth/ForgotPassword";
-
-// User Pages
-import Checkout from "../pages/Checkout/Checkout";
-import Orders from "../pages/Orders/Orders";
-import OrderDetails from "../pages/OrderDetails/OrderDetails";
-import OrderSuccess from "../pages/OrderSuccess/OrderSuccess";
-import Addresses from "../pages/Address/Address";
-import Account from "../pages/Account/Account";
-import Support from "../pages/Support/Support";
-import Settings from "../pages/Settings/Settings";
-
-// Admin
-import Dashboard from "../pages/Admin/Dashboard";
-import AdminRoute from "./AdminRoute";
-import Products from "../pages/Admin/Products";
-import AdminOrders from "../pages/Admin/Orders";
-import Customers from "../pages/Admin/Customers";
-import Setting from "../pages/Admin/Settings";
-// Protected Route
+import ShoppingAssistant from "../components/Assistant/ShoppingAssistant";
 import ProtectedRoute from "../components/ProtectedRoute";
-import EditProduct from "../pages/Admin/EditProduct";
-// 404
-import NotFound from "../pages/NotFound/NotFound";
-import Categories from "../pages/Admin/Categories";
+
+const Home = lazy(() => import("../pages/Home/Home"));
+const Shop = lazy(() => import("../pages/Shop/Shop"));
+const CategoryPage = lazy(() => import("../pages/Category/CategoryPage"));
+const FeaturedPage = lazy(() => import("../pages/Featured/FeaturedPage"));
+const ProductPage = lazy(() => import("../pages/Product/ProductPage"));
+const SearchPage = lazy(() => import("../pages/Search/SearchPage"));
+const Cart = lazy(() => import("../pages/Cart/Cart"));
+const Wishlist = lazy(() => import("../pages/Wishlist/Wishlist"));
+const Login = lazy(() => import("../pages/Auth/Login"));
+const Signup = lazy(() => import("../pages/Auth/Signup"));
+const ForgotPassword = lazy(() => import("../pages/Auth/ForgotPassword"));
+const Checkout = lazy(() => import("../pages/Checkout/Checkout"));
+const Orders = lazy(() => import("../pages/Orders/Orders"));
+const OrderDetails = lazy(() => import("../pages/OrderDetails/OrderDetails"));
+const OrderSuccess = lazy(() => import("../pages/OrderSuccess/OrderSuccess"));
+const Addresses = lazy(() => import("../pages/Address/Address"));
+const Account = lazy(() => import("../pages/Account/Account"));
+const Support = lazy(() => import("../pages/Support/Support"));
+const Settings = lazy(() => import("../pages/Settings/Settings"));
+const Dashboard = lazy(() => import("../pages/Admin/Dashboard"));
+const Products = lazy(() => import("../pages/Admin/Products"));
+const AdminOrders = lazy(() => import("../pages/Admin/Orders"));
+const Customers = lazy(() => import("../pages/Admin/Customers"));
+const Setting = lazy(() => import("../pages/Admin/Settings"));
+const EditProduct = lazy(() => import("../pages/Admin/EditProduct"));
+const NotFound = lazy(() => import("../pages/NotFound/NotFound"));
+const Categories = lazy(() => import("../pages/Admin/Categories"));
 
 function AppRoutes() {
   return (
-    <BrowserRouter>
-      <Routes>
+    <>
+      <ShoppingAssistant />
+      <Suspense fallback={<p className="p-8 text-center">Loading…</p>}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/shop" element={<Shop />} />
+          <Route path="/product/:slug" element={<ProductPage />} />
+          <Route path="/category/:slug" element={<CategoryPage />} />
+          <Route path="/featured" element={<FeaturedPage />} />
+          <Route path="/search" element={<SearchPage />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/wishlist" element={<Wishlist />} />
 
-        {/* ================= PUBLIC ROUTES ================= */}
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
 
-        <Route path="/" element={<Home />} />
-        <Route path="/shop" element={<Shop />} />
-        <Route path="/product/:slug" element={<ProductPage />} />
-        <Route path="/category/:slug" element={<CategoryPage />} />
-        <Route path="/featured" element={<FeaturedPage />} />
-        <Route path="/search" element={<SearchPage />} />
-        <Route path="/cart" element={<Cart />} />
-        <Route path="/wishlist" element={<Wishlist />} />
+          <Route path="/order-success" element={<OrderSuccess />} />
 
-        {/* ================= AUTH ================= */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/orders" element={<Orders />} />
+            <Route path="/orders/:id" element={<OrderDetails />} />
+            <Route path="/addresses" element={<Addresses />} />
+          </Route>
 
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route element={<ProtectedRoute allowGuest />}>
+            <Route path="/account" element={<Account />} />
+            <Route path="/support" element={<Support />} />
+            <Route path="/settings" element={<Settings />} />
+          </Route>
 
-        {/* ================= USER PROTECTED ================= */}
+          <Route path="/admin" element={<ProtectedRoute adminOnly />}>
+            <Route index element={<Dashboard />} />
+            <Route path="products" element={<Products />} />
+            <Route path="products/edit/:id" element={<EditProduct />} />
+            <Route path="orders" element={<AdminOrders />} />
+            <Route path="categories" element={<Categories />} />
+            <Route path="customers" element={<Customers />} />
+            <Route path="settings" element={<Setting />} />
+          </Route>
 
-        <Route
-          path="/checkout"
-          element={
-            <ProtectedRoute>
-              <Checkout />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/orders"
-          element={
-            <ProtectedRoute>
-              <Orders />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/orders/:id"
-          element={
-            <ProtectedRoute>
-              <OrderDetails />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/account"
-          element={
-            <ProtectedRoute>
-              <Account />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/addresses"
-          element={
-            <ProtectedRoute>
-              <Addresses />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/support"
-          element={
-            <ProtectedRoute>
-              <Support />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/settings"
-          element={
-            <ProtectedRoute>
-              <Settings />
-            </ProtectedRoute>
-          }
-        />
-
-        {/* ================= ORDER SUCCESS ================= */}
-
-        <Route
-          path="/order-success"
-          element={<OrderSuccess />}
-        />
-
-        {/* ================= ADMIN ================= */}
-
-        <Route
-  path="/admin"
-  element={
-    <AdminRoute>
-  <Dashboard />
-  </AdminRoute>
-  }
-/> 
-        <Route
-  path="/admin/products"
-  element={
-    <AdminRoute>
-      <Products />
-    </AdminRoute>
-  }
-/>
-        <Route
-  path="/admin/products/edit/:id"
-  element={ 
-    <AdminRoute>
-      <EditProduct />
-    </AdminRoute>
-  }
-/>
-        <Route
-  path="/admin/orders"
-  element={
-      <AdminRoute>
-      <AdminOrders />
-      </AdminRoute>
-  }
-/>
-        <Route
-  path="/admin/categories"
-  element={
-      <AdminRoute>
-      <Categories />
-      </AdminRoute>
-  }
-/>
-        <Route
-  path="/admin/customers"
-  element={
-    <AdminRoute>
-      <Customers />
-    </AdminRoute>
-  }
-/>
-        <Route
-  path="/admin/settings"
-  element={
-    <AdminRoute>
-      <Setting/>
-    </AdminRoute>
-  }
-/>
-        {/* ================= 404 ================= */}
-
-        <Route path="/not-found" element={<NotFound />} />
-        <Route path="*" element={<NotFound />} />
-
-      </Routes>
-    </BrowserRouter>
+          <Route path="/not-found" element={<NotFound />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
+    </>
   );
 }
 

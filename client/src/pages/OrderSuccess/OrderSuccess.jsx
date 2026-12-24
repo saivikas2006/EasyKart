@@ -1,10 +1,11 @@
 import { CheckCircle, ShoppingBag } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 
 const OrderSuccess = () => {
   const { state } = useLocation();
 
   const order = state?.order;
+  if (!order) return <Navigate to="/orders" replace />;
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-100 px-6">
@@ -41,7 +42,7 @@ const OrderSuccess = () => {
             </span>
 
             <span>
-              {order?.paymentMethod}
+              {order.paymentMethod} · {order.paymentStatus}
             </span>
           </div>
 

@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { SearchX } from "lucide-react";
 
-import ProductCard from "./ProductCard";
+import ProductCard from "../../common/ProductCard";
 
 const ProductGrid = ({ products, view }) => {
   // Empty State
@@ -34,17 +34,18 @@ const ProductGrid = ({ products, view }) => {
   }
 
   return (
-    <section className="bg-slate-50 p-6 lg:p-8">
+    <section className="min-w-0 bg-slate-50 p-2 sm:p-4 lg:p-5">
       <motion.div
         layout
         className={
           view === "grid"
             ? `
               grid
-              gap-8
-              grid-cols-1
-              sm:grid-cols-2
-              lg:grid-cols-3
+              gap-2 sm:gap-4
+              grid-cols-2
+              md:grid-cols-3
+              lg:grid-cols-2
+              xl:grid-cols-3
               2xl:grid-cols-4
             `
             : "space-y-8"

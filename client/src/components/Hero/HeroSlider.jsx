@@ -66,7 +66,7 @@ function HeroSlider() {
 
   return (
     <section
-      className="relative w-full h-[580px] rounded-3xl overflow-hidden group"
+      className="relative w-full h-[clamp(365px,102vw,460px)] sm:h-[clamp(380px,40vw,610px)] rounded-[22px] md:rounded-3xl overflow-hidden group"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
@@ -81,30 +81,30 @@ function HeroSlider() {
 
       {/* Left Arrow */}
       <button
-        onClick={prevSlide}
-        className="absolute left-5 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/80 backdrop-blur-md shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-blue-600 hover:text-white"
+        aria-label="Previous banner" onClick={prevSlide}
+        className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/80 backdrop-blur-md shadow-lg hidden lg:flex items-center justify-center opacity-0 focus:opacity-100 group-hover:opacity-100 transition-all duration-300 hover:bg-blue-600 hover:text-white"
       >
         <ChevronLeft size={28} />
       </button>
 
       {/* Right Arrow */}
       <button
-        onClick={nextSlide}
-        className="absolute right-5 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/80 backdrop-blur-md shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-blue-600 hover:text-white"
+        aria-label="Next banner" onClick={nextSlide}
+        className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/80 backdrop-blur-md shadow-lg hidden lg:flex items-center justify-center opacity-0 focus:opacity-100 group-hover:opacity-100 transition-all duration-300 hover:bg-blue-600 hover:text-white"
       >
         <ChevronRight size={28} />
       </button>
 
       {/* Indicators */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-3">
+      <div className="absolute bottom-3 left-3 sm:bottom-5 sm:left-1/2 sm:-translate-x-1/2 flex items-center gap-1 rounded-full bg-white/85 px-2 shadow-sm">
         {banners.map((_, index) => (
           <button
             key={index}
-            onClick={() => setCurrent(index)}
-            className={`transition-all duration-500 ${
+            aria-label={"Show " + banners[index].title} aria-pressed={current === index} onClick={() => setCurrent(index)}
+            className={`relative h-7 after:absolute after:inset-x-0 after:top-2.5 after:h-2 after:rounded-full transition-all duration-500 ${
               current === index
-                ? "w-10 h-2 rounded-full bg-blue-600"
-                : "w-2.5 h-2.5 rounded-full bg-white/80"
+                ? "w-6 after:bg-blue-600"
+                : "w-2 after:bg-slate-300"
             }`}
           />
         ))}
