@@ -13,7 +13,9 @@ export default function WakeControl({ voice, enabled, paused, enable, disable, t
         <strong>{problem ? "Microphone paused" : "Shop hands-free?"}</strong>
         <p>
           {problem ||
-            "Easy responds to speech on this visible homepage, including on future visits. EasyKart’s server downloads a voice model once (about 250 MB) and processes short clips. Browser speech may be used if unavailable. Choose Off to stop."}
+            "Easy can listen on this visible homepage on future visits. Voice setup downloads about 270 MB. " +
+            (import.meta.env.PROD ? "Your browser processes short clips. " : "Your EasyKart server processes short clips. ") +
+            "If setup fails, browser speech may use an online service. Choose Off to stop."}
         </p>
         <div className="flex gap-2">
           <button

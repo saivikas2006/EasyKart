@@ -1,12 +1,9 @@
 import { Router } from "express";
 import protect from "../middleware/authMiddleware.js";
 import Product from "../models/product.js";
-import speech from "./speech.js";
 
 const router = Router();
-router.use("/speech", speech);
 const quotas = new Map();
-router.get("/status", (_req, res) => res.json({ enabled: Boolean(process.env.OPENAI_API_KEY?.trim()) }));
 
 // Advice only. The model has no cart, account, checkout or payment tools.
 router.post("/", protect, async (req, res) => {

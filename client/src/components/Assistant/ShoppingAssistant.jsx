@@ -364,7 +364,7 @@ function Easy({ home, checkout }) {
           {voice.notice ||
             (voice.active
               ? "Mic on between replies. Say “stop listening” to pause."
-              : "Speak or type in English, हिन्दी, తెలుగు, தமிழ், മലയാളം or ಕನ್ನಡ. EasyKart processes voice on its server.")}
+              : "English, हिन्दी, తెలుగు, தமிழ், മലയാളം or ಕನ್ನಡ. First mic use downloads about 270 MB.")}
         </p>
       </div>
     </aside>

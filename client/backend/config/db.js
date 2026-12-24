@@ -6,12 +6,30 @@ export default async function connectDB() {
   }
   const local = process.env.MONGO_URI.startsWith("mongodb://127.0.0.1:27017/");
   try {
-    await mongoose.connect(process.env.MONGO_URI, local ? { serverSelectionTimeoutMS: 5000 } : {});
+    await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: local ? 5000 : 12000 });
     console.log("Connected to MongoDB");
-  } catch {
+  } catch (error) {
     if (local) {
-      throw new Error("Cannot connect to MongoDB at 127.0.0.1:27017. Check the MongoDB service in Windows Services and try again.");
+      throw new Error("Cannot connect to MongoDB at 127.0.0.1:27017. Check the MongoDB service in Windows Services and try again.", { cause: error });
     }
-    throw new Error("MongoDB connection failed. Check MONGO_URI and database access.");
+    throw publicConnectionError(error);
+  }
+}
+
+// The raw error may contain a connection string. Only expose the driver error code.
+function publicConnectionError(error) {
+  const first = error.reason?.servers?.values().next().value?.error;
+  const code = first?.cause?.code || first?.code || error.cause?.code || error.code || error.name;
+  const reason = /^[A-Za-z0-9_]{1,48}$/.test(code) ? code : "unavailable";
+  return new Error("MongoDB connection failed (" + reason + "). Check MONGO_URI and database access.");
+}
+
+// Mongoose reconnects after a successful connection. Only the initial attempt needs retries.
+export async function connectWhenAvailable() {
+  try {
+    await connectDB();
+  } catch (error) {
+    console.error(error.message);
+    setTimeout(connectWhenAvailable, 30000).unref();
   }
 }

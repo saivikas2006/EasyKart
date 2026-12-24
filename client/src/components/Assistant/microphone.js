@@ -4,7 +4,43 @@ export const canRecord = Boolean(
   window.AudioContext && window.AudioWorkletNode && navigator.mediaDevices?.getUserMedia,
 );
 
+let worker, cleanup;
+
+// Only one mic is active. Release model memory after the conversation ends.
+function recognize(clip, signal, status) {
+  return new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    clearTimeout(cleanup);
+    worker ??= new Worker(new URL("./recognize.worker.js", import.meta.url), { type: "module" });
+    const stop = () => {
+      worker?.terminate();
+      worker = null;
+    };
+    function failed() {
+      signal.removeEventListener("abort", failed);
+      stop();
+      reject(new Error("Speech unavailable"));
+    }
+    signal.addEventListener("abort", failed, { once: true });
+    worker.onerror = failed;
+    worker.onmessage = ({ data }) => {
+      if (data.error) return failed();
+      if (data.progress !== undefined) return status("Loading languages · " + data.progress + "%");
+      signal.removeEventListener("abort", failed);
+      if (data.ready) {
+        signal.addEventListener("abort", () => { cleanup = setTimeout(stop, 60000); }, { once: true });
+      }
+      resolve(data);
+    };
+    worker.postMessage(clip, clip ? [clip.buffer] : []);
+  });
+}
+
 async function prepare(signal, status) {
+  if (import.meta.env.PROD) {
+    status("Preparing languages…");
+    return recognize(null, signal, status);
+  }
   for (let i = 0; i < 360; i++) {
     const { data } = await API.post("/assistant/speech/prepare", null, { signal });
     if (data.ready) return;
@@ -33,10 +69,11 @@ export function recordSpeech({ ready, status, result, failed }) {
     if (signal.aborted) return;
     status("Understanding…");
     try {
-      const { data } = await API.post("/assistant/speech", clip.buffer, {
-        headers: { "Content-Type": "application/octet-stream" },
-        signal,
-      });
+      const data = import.meta.env.PROD
+        ? await recognize(clip, signal, status)
+        : (await API.post("/assistant/speech", clip.buffer, {
+            headers: { "Content-Type": "application/octet-stream" }, signal,
+          })).data;
       if (!signal.aborted) result(data.text, data.lang);
     } catch {
       if (!signal.aborted) failed("busy");

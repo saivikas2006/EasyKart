@@ -48,9 +48,9 @@ The storefront and initial greeting start in English on every visit. Easy checks
 
 You can also type “Naku phone kavali” or “నాకు 20000 లోపు ఫోన్ కావాలి”. Easy uses the current catalog and can respond to common greetings and product requests in the detected language. Product names, some advice and checkout stay in English. Use English and the on-screen code to confirm an order. If your device has no matching voice, Easy can read the English reply instead.
 
-On first microphone use, the EasyKart server downloads about 250 MB of [Whisper Small](https://huggingface.co/onnx-community/whisper-small) speech files and caches them in `.easykart/speech` under your user profile. Wait for **Listening…** before speaking. No API key is required. Recognition can take several seconds. Short phrases, accents and background noise can affect the results. The transcript may show English search terms or another script. Check the items or type the request if needed.
+On the deployed site, first microphone use downloads [Whisper Small](https://huggingface.co/onnx-community/whisper-small) and its runtime (around 270 MB) to your browser. The browser runs recognition in a worker and can cache the model. It takes a capable device with enough free memory. Wait for **Listening…** before speaking. Short phrases, accents and background noise can affect recognition. The transcript may show English search terms or another script.
 
-The browser sends speech clips of up to 12 seconds to the EasyKart server. With the Windows launcher this runs on your own computer. It processes clips in memory and does not save the recordings. If you host the site elsewhere, clips go to that server. If the model is unavailable, Easy can switch to the browser’s English speech service, which may process audio online. Typing still works in all six languages.
+With the Windows launcher, the local Node server downloads about 250 MB to `.easykart/speech` under your user profile. The development site sends clips of up to 12 seconds to that server. It processes clips in memory without saving recordings. Neither setup requires an API key. If the model is unavailable, Easy can switch to the browser’s English speech service, which may process audio online. Typing still works in all six languages.
 
 ### Find products by describing what you need
 
@@ -143,6 +143,8 @@ Replace the previously committed MongoDB password and JWT signing secret before 
 Deploy the backend and frontend together. The API now requires a bearer token for account operations and checks the admin role for management routes. Registration creates a customer. Use an existing admin account or assign the admin role to a trusted account in your own development database.
 
 Open `/admin` to sign in and reach the dashboard with an admin account. The production storefront shows a labeled sample catalog to signed-out visitors if the live catalog is slow or offline. The live response replaces it automatically, or you can select **Retry**. Sign-in, administration and checkout always use the backend.
+
+On Render, the server retries failed initial MongoDB connections after 30 seconds. Check `/api/assistant/status` for the database connection flag. While it is false, the root and database routes return HTTP 503. Sign-ins, admin changes and orders are never queued during an outage. Check `/api/products` for live inventory before accepting orders.
 
 - Backend root is `client/backend`. Install with `npm ci`, start with `npm start`, and set `MONGO_URI`, `JWT_SECRET`, and `CLIENT_URL`. Use the exact storefront origin for `CLIENT_URL` with no trailing slash.
 - Frontend root is `client`. Install with `npm ci`, build with `npm run build`, and publish `dist`. Set `VITE_API_URL` to the deployed API URL including `/api`. Vite includes this value in the browser bundle. Never put private keys in Vite variables.

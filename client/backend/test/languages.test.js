@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { understand, regionalReply } from "../../src/components/Assistant/languages.js";
 import { clean, findItems } from "../../src/components/Assistant/commands.js";
-import { transcribe } from "../routes/speech.js";
+import { transcribe } from "../utils/recognition.js";
 import products from "../data/products.js";
 
 const phrases = {

@@ -4,9 +4,11 @@ import cors from "cors";
 import "dotenv/config";
 import cookieParser from "cookie-parser";
 
-import connectDB from "./config/db.js";
+import mongoose from "mongoose";
+import connectDB, { connectWhenAvailable } from "./config/db.js";
 
 import assistantRoutes from "./routes/assistantRoutes.js";
+import speech from "./routes/speech.js";
 import authRoutes from "./routes/authRoutes.js";
 import addressRoutes from "./routes/addressRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
@@ -24,7 +26,12 @@ const app = express();
 if (!process.env.JWT_SECRET?.trim()) {
   throw new Error("Set JWT_SECRET in client/backend/.env or the server environment.");
 }
-await connectDB();
+if (process.env.RENDER === "true") {
+  if (!process.env.MONGO_URI) throw new Error("Set MONGO_URI in Render.");
+  connectWhenAvailable();
+} else {
+  await connectDB();
+}
 
 // The one-terminal launcher adds the actual Vite origin after it binds.
 const local = process.env.EASYKART_LOCAL === "1";
@@ -64,6 +71,21 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+
+app.get("/api/assistant/status", (_req, res) => {
+  const database = mongoose.connection.readyState === 1;
+  res.json({ database, enabled: database && Boolean(process.env.OPENAI_API_KEY?.trim()) });
+});
+if (process.env.RENDER !== "true") app.use("/api/assistant/speech", speech);
+
+// Fail closed during an outage. Never queue sign-ins, orders or admin edits.
+app.use((_req, res, next) => {
+  if (mongoose.connection.readyState === 1) return next();
+  res.set("Retry-After", "30").status(503).json({
+    success: false,
+    message: "The store database is temporarily unavailable. Please try again shortly.",
+  });
+});
 
 app.get("/", (req, res) => {
   res.status(200).json({
