@@ -24,14 +24,17 @@ class EasyMic extends AudioWorkletProcessor {
       this.quiet += frame.length;
       this.floor = 0.98 * this.floor + 0.02 * volume;
     }
-    if (this.voiced < sampleRate * 0.12 && this.quiet > sampleRate * 0.15) {
-      this.audio.copyWithin(0, this.position - sampleRate * 0.15, this.position);
-      this.position = sampleRate * 0.15;
+    const buffer = sampleRate * 0.25;
+    if (this.voiced < sampleRate * 0.12 && this.quiet > buffer) {
+      this.audio.copyWithin(0, this.position - buffer, this.position);
+      this.position = buffer;
       this.voiced = this.quiet = 0;
     }
     if (this.position >= this.audio.length || this.quiet > sampleRate * 0.8) {
       this.done = true;
-      const clip = this.audio.slice(0, this.position);
+      // Align short requests to the same lead-in however long the mic was waiting.
+      const onset = this.audio.findIndex((v) => Math.abs(v) > 327);
+      const clip = this.audio.slice(Math.max(0, onset - sampleRate * 0.2), this.position);
       this.port.postMessage(clip, [clip.buffer]);
       return false;
     }
