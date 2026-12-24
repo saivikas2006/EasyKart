@@ -19,7 +19,7 @@ import { useWishlist } from "../../../context/WishlistContext";
 import { useAuth } from "../../../context/AuthContext";
 
 function Navbar() {
-  const { products } = useProducts();
+  const { products, sample, fetchProducts } = useProducts();
   const navigate = useNavigate();
 
   const { user } = useAuth();
@@ -124,6 +124,12 @@ function Navbar() {
         </div>
 
       </div>
+      {sample && (
+        <div role="status" className="bg-amber-50 py-2 px-3 text-center text-sm text-amber-950">
+          Sample catalog · Live prices and stock unavailable.{" "}
+          <button type="button" onClick={fetchProducts} className="font-semibold underline">Retry</button>
+        </div>
+      )}
     </nav>
   );
 }

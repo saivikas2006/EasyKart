@@ -26,7 +26,8 @@ export default function Login() {
       else localStorage.removeItem("easykart-remember");
       login(data.user, data.token);
       toast.success(data.message);
-      navigate(destination === "/cart" || destination?.startsWith?.("/product/") ? destination : "/");
+      const admin = destination === "/admin" && data.user.role === "admin";
+      navigate(admin || destination === "/cart" || destination?.startsWith?.("/product/") ? destination : "/");
     } catch (error) {
       toast.error(error.response?.data?.message || "Login failed");
     }

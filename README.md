@@ -142,6 +142,8 @@ Replace the previously committed MongoDB password and JWT signing secret before 
 
 Deploy the backend and frontend together. The API now requires a bearer token for account operations and checks the admin role for management routes. Registration creates a customer. Use an existing admin account or assign the admin role to a trusted account in your own development database.
 
+Open `/admin` to sign in and reach the dashboard with an admin account. The production storefront shows a labeled sample catalog to signed-out visitors if the live catalog is slow or offline. The live response replaces it automatically, or you can select **Retry**. Sign-in, administration and checkout always use the backend.
+
 - Backend root is `client/backend`. Install with `npm ci`, start with `npm start`, and set `MONGO_URI`, `JWT_SECRET`, and `CLIENT_URL`. Use the exact storefront origin for `CLIENT_URL` with no trailing slash.
 - Frontend root is `client`. Install with `npm ci`, build with `npm run build`, and publish `dist`. Set `VITE_API_URL` to the deployed API URL including `/api`. Vite includes this value in the browser bundle. Never put private keys in Vite variables.
 
