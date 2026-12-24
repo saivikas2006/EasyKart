@@ -9,7 +9,7 @@ import {
   reviewKey,
   selection,
 } from "../../src/components/Assistant/commands.js";
-import { speechResult } from "../../src/components/Assistant/speech.js";
+import { englishVoice, speechResult, spokenText } from "../../src/components/Assistant/speech.js";
 import { giftRequest, rankGifts, describeGifts } from "../../src/components/Assistant/gifts.js";
 import { searchResults } from "../../src/utils/products.js";
 import { recommend } from "../routes/assistantRoutes.js";
@@ -110,6 +110,17 @@ test("Optional greetings are removed only at the start of a request", () => {
     assert.equal(isWakePhrase(phrase), false);
   }
   assert.equal(clean("Hi Easy, I need a birthday gift."), "i need a birthday gift");
+});
+
+test("English replies prefer Indian English, and can use another available English voice", () => {
+  const other = { lang: "fr-FR" };
+  const us = { lang: "en-US", localService: true };
+  const india = { lang: "en_IN" };
+  assert.equal(englishVoice([other, us, india]), india);
+  assert.equal(englishVoice([other, us]), us);
+  assert.equal(englishVoice([other]), undefined);
+  assert.equal(englishVoice([]), undefined);
+  assert.equal(spokenText("From ₹16,999 to ₹1,00,000."), "From 16999 rupees to 100000 rupees.");
 });
 
 test("The same speech input accepts requests with and without a greeting", () => {

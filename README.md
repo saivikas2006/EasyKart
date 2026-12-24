@@ -33,24 +33,13 @@ On future visits to the same address, the usual EasyKart intro plays first. Easy
 
 **Ask Easy** also accepts typing and one-off microphone use. If your browser blocks speech or startup, check the microphone permission for this address and use **Try again** or **Play reply**. A different local port counts as a new address.
 
-### Speak or type in six languages
+### English voice and chat
 
-The storefront and initial greeting start in English on every visit. Easy checks the language of each request. You can switch languages without changing a setting or saying “Hi Easy”. When you see **Listening…**, try any of these requests.
+Easy uses English for voice and text. The microphone first tries the browser’s speech service, which may process speech online. Watch for **Listening…** and the words Easy hears. Easy pauses the microphone while speaking and resumes it after each reply.
 
-| Language | Ask for phones |
-| --- | --- |
-| English | Show me phones |
-| Telugu | నాకు ఫోన్ కావాలి |
-| Hindi | मुझे फ़ोन चाहिए |
-| Tamil | எனக்கு போன் வேண்டும் |
-| Malayalam | എനിക്ക് ഫോൺ വേണം |
-| Kannada | ನನಗೆ ಫೋನ್ ಬೇಕು |
+If the mic seems stuck on **Listening…**, open **Ask Easy** and select **Try backup mic**. If the browser lacks speech recognition or cannot reach its service, Easy can use [Whisper Tiny English](https://huggingface.co/onnx-community/whisper-tiny.en) on your device. The backup needs an initial download of about 65 MB including the runtime. Wait for **Listening…** before speaking. EasyKart does not send recordings to its backend.
 
-You can also type “Naku phone kavali” or “నాకు 20000 లోపు ఫోన్ కావాలి”. Easy uses the current catalog and can respond to common greetings and product requests in the detected language. Product names, some advice and checkout stay in English. Use English and the on-screen code to confirm an order. If your device has no matching voice, Easy can read the English reply instead.
-
-On the deployed site, first microphone use downloads [Whisper Small](https://huggingface.co/onnx-community/whisper-small) and its runtime (around 270 MB) to your browser. The browser runs recognition in a worker and can cache the model. It takes a capable device with enough free memory. Wait for **Listening…** before speaking. Short phrases, accents and background noise can affect recognition. The transcript may show English search terms or another script.
-
-With the Windows launcher, the local Node server downloads about 250 MB to `.easykart/speech` under your user profile. The development site sends clips of up to 12 seconds to that server. It processes clips in memory without saving recordings. Neither setup requires an API key. If the model is unavailable, Easy can switch to the browser’s English speech service, which may process audio online. Typing still works in all six languages.
+If the microphone is blocked, allow microphone access for the site and choose **Try again**. Check your device’s microphone and browser audio settings if you hear no reply. Select **Play reply** if the browser requires a tap to play sound. You can always type instead.
 
 ### Find products by describing what you need
 

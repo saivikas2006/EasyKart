@@ -163,7 +163,8 @@
   color: #3439ab;
 }
 .easy-composer .mic-on {
-  background: #be2844;
+  background: #08765f;
+  box-shadow: 0 0 0 4px #d5f4eb;
   color: white;
 }
 .easy-composer .easy-send {

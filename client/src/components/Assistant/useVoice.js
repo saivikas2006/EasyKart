@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { rememberHandsFree, speechResult } from "./speech";
+import { englishVoice, rememberHandsFree, speechResult, spokenText } from "./speech";
 import { canRecord, recordSpeech } from "./microphone";
 
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-const speech = window.speechSynthesis;
+const speech = window.SpeechSynthesisUtterance && window.speechSynthesis;
+const denied = "Allow microphone access for EasyKart in your browser’s site settings, then try again.";
+const missing = "No microphone found. Check your input device.";
+const retry = "I didn’t catch that. Speak again when you see Listening…";
 
 export function useVoice(onCommand, autoListen) {
   const [listening, setListening] = useState(false);
@@ -12,7 +15,7 @@ export function useVoice(onCommand, autoListen) {
   const [notice, setNotice] = useState("");
   const [preview, setPreview] = useState("");
   const [stage, setStage] = useState("");
-  const fallback = useRef(false);
+  const backup = useRef(false);
   const latest = useRef(onCommand);
   const mic = useRef(null);
   const session = useRef(null);
@@ -49,100 +52,124 @@ export function useVoice(onCommand, autoListen) {
 
   const listen = useCallback(
     function listen() {
-      if (!session.current || document.hidden || mic.current) return;
-      function submit(text, lang) {
-        if (session.current === "home") session.current = "conversation";
-        pause();
-        latest.current(text, lang);
-      }
+      if (!session.current || document.hidden || mic.current || utterance.current) return;
+
       function ready() {
         if (session.current === "home") rememberHandsFree(true);
         setStage("");
-        setListening(true);
+        setListening(backup.current ? "backup" : "browser");
       }
-      if (canRecord && !fallback.current) {
+
+      function submit(text) {
+        if (document.hidden || !session.current) return;
+        if (session.current === "home") session.current = "conversation";
+        pause();
+        setNotice("");
+        latest.current(text);
+      }
+
+      function idle(message) {
+        pause();
+        if (message) setNotice(message);
+        timer.current = setTimeout(listen, 350);
+      }
+
+      if (backup.current) {
         mic.current = recordSpeech({
           ready,
           status(message) {
             setStage(message);
-            setListening(false);
+            if (message === "Understanding…") setListening(false);
           },
-          result(text, lang) {
-            if (text && !/^(\[.*\]|\(.*\)|\*.*\*)$/.test(text)) submit(text, lang);
-            else {
-              pause();
-              timer.current = setTimeout(listen, 350);
-            }
+          result(text) {
+            if (text && !/^(\[.*\]|\(.*\)|\*.*\*)$/.test(text)) submit(text);
+            else idle(retry);
           },
           failed(error) {
-            if (error === "NotAllowedError")
-              return stop("Allow microphone access for this site in your browser.");
-            if (error === "NotFoundError") return stop("No microphone found. Check your input device.");
-            if (error === "busy") return stop("Easy couldn’t process that. Please try again.");
-            if (!Recognition)
-              return stop("Speech is unavailable. Type your request in any supported language.");
-            pause();
-            fallback.current = true;
-            setNotice("Voice model unavailable. Using browser speech. You can also type in all six languages.");
-            listen();
+            if (error === "NotAllowedError") return stop(denied);
+            if (error === "NotFoundError") return stop(missing);
+            if (error === "Blocked") return stop("Tap to restart the microphone on this device.");
+            if (error === "busy") return stop("I couldn’t process that. Please try again.");
+            stop("The backup mic couldn’t start. Check your connection or type your request.");
           },
         });
         return;
       }
-      const recognition = new Recognition();
+
+      function switchToBackup() {
+        pause();
+        if (!canRecord) return stop("Speech recognition is unavailable. Try Chrome or type your request.");
+        backup.current = true;
+        listen();
+      }
+
+      setStage("Starting mic…");
+      let recognition;
+      try {
+        recognition = new Recognition();
+      } catch {
+        return switchToBackup();
+      }
       mic.current = recognition;
       recognition.lang = "en-IN";
       recognition.continuous = false;
       recognition.interimResults = true;
       recognition.maxAlternatives = 3;
 
-      function idle() {
-        if (mic.current !== recognition) return;
-        if (session.current === "manual") return stop("Voice paused. Tap the mic to speak again.");
-        // Silence ends a browser recording, but hands-free mode stays on.
-        pause();
-        timer.current = setTimeout(listen, 350);
-      }
-
+      // Ignore late results and end events after aborting a previous turn.
+      const current = () => mic.current === recognition;
+      let started = false;
+      let heard = false;
       recognition.onstart = () => {
-        if (mic.current !== recognition) return;
+        if (!current()) return;
+        started = true;
         ready();
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => idle(heard && retry), 30000);
+      };
+      recognition.onspeechstart = () => {
+        if (!current()) return;
+        heard = true;
+        setStage("Hearing you…");
       };
       recognition.onresult = (event) => {
-        if (mic.current !== recognition || document.hidden) return;
+        if (!current() || document.hidden) return;
         const { text, final } = speechResult(event.results);
         if (!text) return;
+        heard = true;
         if (!final) return setPreview(text);
         submit(text);
       };
       recognition.onerror = ({ error }) => {
-        if (mic.current !== recognition) return;
-        if (error === "no-speech") return idle();
-        const messages = {
-          "not-allowed": "Allow microphone access for this site in your browser, then try again.",
-          "audio-capture": "No microphone found. Check your browser’s input device.",
-          network: "Voice recognition couldn’t connect. Check your internet connection and try again.",
-        };
-        stop(messages[error] || "Voice paused. Try the microphone again or type your request.");
+        if (!current()) return;
+        if (error === "not-allowed") return stop(denied);
+        if (error === "audio-capture") return stop(missing);
+        if (error === "no-speech") return idle(session.current === "manual" && retry);
+        switchToBackup();
       };
-      recognition.onend = idle;
+      recognition.onend = () => {
+        if (!current()) return;
+        if (!started) return switchToBackup();
+        idle(heard && retry);
+      };
       try {
-        timer.current = setTimeout(idle, 30000);
+        timer.current = setTimeout(() => stop("Microphone didn’t start. Check permission and try again."), 15000);
         recognition.start();
-      } catch {
-        stop("Couldn’t start the microphone. Try again or type your request.");
+      } catch (error) {
+        if (error.name === "NotAllowedError") return stop(denied);
+        switchToBackup();
       }
     },
     [pause, stop],
   );
 
   const start = useCallback(
-    (mode) => {
+    (mode, useLocalMic = false) => {
       if (!Recognition && !canRecord)
         return setNotice("Voice input isn’t available here. Try Chrome or type below.");
       if (session.current || document.hidden) return;
       pause();
-      fallback.current = false;
+      backup.current = useLocalMic || !Recognition;
       session.current = mode;
       setActive(true);
       setNotice("");
@@ -173,55 +200,53 @@ export function useVoice(onCommand, autoListen) {
     else start("manual");
   }
 
+  function tryBackup() {
+    stop();
+    start("manual", true);
+  }
+
   function joinChat() {
     if (session.current === "home") session.current = "conversation";
   }
 
-  function say(text, language = "en", englishText = text) {
+  function say(text) {
     pause();
     const resume = () => {
+      setStage("");
       if (session.current) timer.current = setTimeout(listen, 400);
     };
-    if (!sound || !speech || !window.SpeechSynthesisUtterance) return resume();
-    const voices = speech.getVoices?.() || [];
-    const voiceFor = (code) =>
-      voices.find((v) => v.lang === code + "-IN") || voices.find((v) => v.lang.split(/[-_]/)[0] === code);
-    const matching = voiceFor(language);
-    const useEnglish = !matching && voices.length > 0;
-    const spoken = (useEnglish ? englishText : text)
-      .replace(/₹([\d,]+)/g, (_, price) => price.replaceAll(",", "") + " rupees")
-      .replaceAll("×", "times");
-    const line = new SpeechSynthesisUtterance(spoken);
-    const selected = matching || voiceFor("en");
-    if (selected) line.voice = selected;
-    line.lang = selected?.lang || (useEnglish ? "en" : language) + "-IN";
-    line.onstart = () => {
-      if (utterance.current !== line) return;
-      clearTimeout(timer.current);
-      setNotice("");
-    };
-    line.onend = () => {
+    if (!sound || !speech || document.hidden) return resume();
+    const line = new SpeechSynthesisUtterance(spokenText(text));
+    const voice = englishVoice(speech.getVoices?.() || []);
+    if (voice) line.voice = voice;
+    line.lang = voice?.lang || "en-IN";
+    function finish(failed) {
       if (utterance.current !== line) return;
       clearTimeout(timer.current);
       utterance.current = null;
+      if (failed) {
+        speech.cancel();
+        setNotice("Audio unavailable. Tap Play reply or continue by voice or text.");
+      }
       resume();
-    };
-    line.onerror = () => {
+    }
+    line.onstart = () => {
       if (utterance.current !== line) return;
-      setNotice("Audio unavailable. You can read my reply and continue by voice or text.");
-      line.onend();
+      setNotice("");
+      setStage("Speaking…");
+      // Some speech engines start but never deliver the end event.
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => finish(true), 6000 + line.text.length * 110);
     };
+    line.onend = () => finish(false);
+    line.onerror = () => finish(true);
     utterance.current = line;
-    // Some browsers silently block playback until the shopper clicks.
-    timer.current = setTimeout(() => {
-      if (utterance.current !== line) return;
-      line.onerror();
-      speech.cancel();
-    }, 4000);
+    timer.current = setTimeout(() => finish(true), 5000);
     try {
+      if (speech.paused) speech.resume();
       speech.speak(line);
     } catch {
-      line.onerror();
+      finish(true);
     }
   }
 
@@ -234,20 +259,11 @@ export function useVoice(onCommand, autoListen) {
   }
 
   return {
-    active,
-    listening,
-    sound,
-    notice,
-    preview,
-    stage,
-    start,
-    joinChat,
+    active, listening: Boolean(listening), sound, notice, preview, stage, start, joinChat,
+    canSwitch: canRecord && listening === "browser",
+    tryBackup,
     canListen: Boolean(Recognition || canRecord),
-    toggle,
-    toggleSound,
-    pause,
-    stop,
-    say,
+    toggle, toggleSound, pause, stop, say,
     canSpeak: Boolean(speech),
   };
 }

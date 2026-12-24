@@ -3,7 +3,7 @@ import { Mic } from "lucide-react";
 
 export default function WakeControl({ voice, enabled, paused, enable, disable, talk }) {
   const [asking, setAsking] = useState(false);
-  if (!voice.canListen) return null;
+  if (!voice.canListen && !enabled) return null;
 
   const ready = enabled && !paused;
   const problem = ready && !voice.active && voice.notice;
@@ -13,9 +13,8 @@ export default function WakeControl({ voice, enabled, paused, enable, disable, t
         <strong>{problem ? "Microphone paused" : "Shop hands-free?"}</strong>
         <p>
           {problem ||
-            "Easy can listen on this visible homepage on future visits. Voice setup downloads about 270 MB. " +
-            (import.meta.env.PROD ? "Your browser processes short clips. " : "Your EasyKart server processes short clips. ") +
-            "If setup fails, browser speech may use an online service. Choose Off to stop."}
+            "Speak in English when you see Listening… Easy can listen on this homepage on future visits. " +
+            "Your browser may process speech online. The backup mic downloads about 65 MB if needed. Choose Off to stop."}
         </p>
         <div className="flex gap-2">
           <button
@@ -44,7 +43,7 @@ export default function WakeControl({ voice, enabled, paused, enable, disable, t
     <div className="easy-wake">
       {(voice.preview || voice.stage || (voice.active && voice.notice)) && (
         <div className="easy-permission easy-heard" role="status">
-          {voice.stage || voice.preview.slice(0, 100) || voice.notice}
+          {voice.preview.slice(0, 100) || voice.stage || voice.notice}
         </div>
       )}
       {ready ? (

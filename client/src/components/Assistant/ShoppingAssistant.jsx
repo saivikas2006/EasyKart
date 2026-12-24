@@ -6,7 +6,6 @@ import {
   ChevronUp,
   ChevronDown,
   Mic,
-  MicOff,
   Minus,
   Sparkles,
   Volume2,
@@ -20,7 +19,6 @@ import { useShopping, starters } from "./useShopping";
 import WakeControl from "./WakeControl";
 import { useVoice } from "./useVoice";
 import { handsFreeEnabled, rememberHandsFree } from "./speech";
-import { understand, regionalReply } from "./languages";
 import "./assistant.css";
 
 const hello = {
@@ -119,15 +117,14 @@ function Easy({ home, checkout }) {
   function reply(answer) {
     setExpanded(false);
     setMessages((old) => [...old.slice(-19), answer]);
-    voice.say(answer.spoken || answer.text, answer.lang, answer.english);
+    voice.say(answer.text);
   }
 
-  async function send(value, detectedLanguage) {
+  async function send(value) {
     const question = value.trim();
     if (!question || request.current) return;
     setOpen(true);
-    const { lang, query } = understand(question, detectedLanguage);
-    const text = clean(query);
+    const text = clean(question);
     if (text === "stop listening") disableHandsFree();
     else if (/^(stop|cancel|goodbye|bye)$/.test(text)) voice.stop();
     else voice.pause();
@@ -135,21 +132,14 @@ function Easy({ home, checkout }) {
     const controller = new AbortController();
     request.current = controller;
     setBusy(true);
-    setMessages((old) => [...old, { user: true, text: question, lang }]);
+    setMessages((old) => [...old, { user: true, text: question }]);
     try {
-      if (detectedLanguage && detectedLanguage !== "en" && /^confirm\b/.test(text)) {
-        clearReview();
-        return reply({
-          text: "No order submitted. Review your order again and confirm in English using the code on screen.",
-          actions: ["Review order"],
-        });
-      }
       const answerYes = /^(yes|yes please|sure|okay|ok)$/.test(text);
       const offer = last?.picks?.length === 1 && last.openSlug === last.picks[0].slug;
-      const result = await run(query, ai, controller.signal, answerYes && offer ? last.openSlug : null);
+      const result = await run(question, ai, controller.signal, answerYes && offer ? last.openSlug : null);
       if (!controller.signal.aborted && result) {
         if (isWakePhrase(question) && text && !result.text.startsWith("Hi")) result.text = "Hi! " + result.text;
-        reply(regionalReply(result, lang, query));
+        reply(result);
       }
     } catch (err) {
       if (!controller.signal.aborted)
@@ -257,7 +247,6 @@ function Easy({ home, checkout }) {
         {messages.map((message, index) => (
           <div
             key={index}
-            lang={message.lang || "en"}
             className={message.user ? "easy-question" : "easy-answer"}
           >
             {message.text}
@@ -318,10 +307,7 @@ function Easy({ home, checkout }) {
           </label>
         )}
         {voice.notice.startsWith("Audio unavailable") && voice.sound && !busy && !last.user && (
-          <button
-            className="easy-chip"
-            onClick={() => voice.say(last.spoken || last.text, last.lang, last.english)}
-          >
+          <button className="easy-chip" onClick={() => voice.say(last.text)}>
             Play reply
           </button>
         )}
@@ -333,14 +319,15 @@ function Easy({ home, checkout }) {
           }}
         >
           <button
-            className={voice.active ? "mic-on" : ""}
+            className={voice.listening ? "mic-on" : ""}
             type="button"
             aria-pressed={voice.active}
             aria-label={voice.active ? "Stop microphone" : "Start microphone"}
+            title={voice.active ? "Stop microphone" : "Start microphone"}
             onClick={voice.toggle}
             disabled={busy && !voice.active}
           >
-            {voice.active ? <MicOff size={18} /> : <Mic size={19} />}
+            <Mic size={19} />
           </button>
           <input
             value={input}
@@ -358,13 +345,18 @@ function Easy({ home, checkout }) {
           </button>
         </form>
         <p
-          className={"text-[11px] leading-4 text-slate-600 " + (voice.notice ? "" : "easy-hint")}
+          className={"text-xs leading-4 text-slate-600 " + (voice.notice || voice.canSwitch ? "" : "easy-hint")}
           role="status"
         >
           {voice.notice ||
             (voice.active
               ? "Mic on between replies. Say “stop listening” to pause."
-              : "English, हिन्दी, తెలుగు, தமிழ், മലയാളം or ಕನ್ನಡ. First mic use downloads about 270 MB.")}
+              : "Speak in English or type. Your browser may process voice online. Backup mic uses about 65 MB.")}
+          {voice.canSwitch && (
+            <button className="ml-1 font-semibold text-indigo-700 underline" onClick={voice.tryBackup}>
+              Try backup mic
+            </button>
+          )}
         </p>
       </div>
     </aside>

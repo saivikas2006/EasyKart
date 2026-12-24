@@ -8,7 +8,6 @@ import mongoose from "mongoose";
 import connectDB, { connectWhenAvailable } from "./config/db.js";
 
 import assistantRoutes from "./routes/assistantRoutes.js";
-import speech from "./routes/speech.js";
 import authRoutes from "./routes/authRoutes.js";
 import addressRoutes from "./routes/addressRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
@@ -76,7 +75,6 @@ app.get("/api/assistant/status", (_req, res) => {
   const database = mongoose.connection.readyState === 1;
   res.json({ database, enabled: database && Boolean(process.env.OPENAI_API_KEY?.trim()) });
 });
-if (process.env.RENDER !== "true") app.use("/api/assistant/speech", speech);
 
 // Fail closed during an outage. Never queue sign-ins, orders or admin edits.
 app.use((_req, res, next) => {
